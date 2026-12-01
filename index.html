@@ -1,0 +1,2982 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yBT6+dp0epHkILT3ZtD0NylCNcgGzGGH4IH7UQSU4Os=' 'sha256-1ZQrbX/JLlcrBvm78anmOgDJOmoLXWLXiUVK0LsPW90=' 'sha256-Voadq3zMYb4Wdh9pUIBq3vg7R/WG5MH5zGOabNUpETw=' https://cdn.sheetjs.com/xlsx-0.20.3/ https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/ https://unpkg.com/three@0.143.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Pilotage du cash · Fil d'Atlas Textile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+/* =====================================================================
+   DESIGN SYSTEM · écrit une seule fois, réutilisé partout
+   Style : glassmorphism sombre sur fond étoilé · Polices : Cinzel + Inter
+   Échelle d'espacement : multiples de 8 px
+   ===================================================================== */
+:root {
+  /* Couleurs de la palette (60 % fond neutre, 30 % principale, 10 % accent) */
+  --c-fond: #000000;
+  --c-fond-teinte: #0a0a24;
+  --c-principale: #000A2E;
+  --c-principale-verre: rgba(0, 10, 46, 0.58);
+  --c-accent: #94AAFF;
+  --c-accent-vif: #C2CEFF;
+  --c-accent-doux: rgba(148, 170, 255, 0.16);
+  --c-texte: #FFFFFF;
+  --c-texte-2: rgba(255, 255, 255, 0.80);
+  --c-texte-3: rgba(255, 255, 255, 0.66);
+  /* Couleurs de signal, ultra brillantes, toujours avec une icône et un mot */
+  --c-vert: #39FF9E;
+  --c-orange: #FFB020;
+  --c-rouge: #FF4D6D;
+  /* Couleurs des séries (reprises du fond étoilé) */
+  --c-menthe: #5FE6A0;
+  --c-violet: #C79BFF;
+  --c-cyan: #AEE9FF;
+  /* Verre dépoli */
+  --verre-fond: linear-gradient(140deg, rgba(0, 10, 46, 0.62) 0%, rgba(0, 10, 46, 0.30) 100%);
+  --verre-fond-fort: linear-gradient(140deg, rgba(0, 10, 46, 0.88) 0%, rgba(0, 10, 46, 0.72) 100%);
+  --verre-bord: rgba(148, 170, 255, 0.26);
+  --verre-reflet: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --verre-flou: blur(18px) saturate(160%);
+  /* Ombres */
+  --ombre-1: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --ombre-2: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --lueur-accent: 0 0 24px rgba(148, 170, 255, 0.45);
+  /* Espacements (8 px) */
+  --e05: 4px; --e1: 8px; --e2: 16px; --e3: 24px; --e4: 32px; --e5: 40px; --e6: 48px; --e8: 64px;
+  /* Rayons */
+  --r1: 12px; --r2: 20px; --r3: 28px; --r-pilule: 999px;
+  /* Échelle typographique fixe */
+  --t-titre: 40px; --t-sous: 24px; --t-chiffre: 56px; --t-texte: 16px; --t-legende: 13px;
+  --police-titre: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --police-texte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Gabarit */
+  --largeur-menu: 280px; --largeur-rail: 88px; --hauteur-barre: 72px; --hauteur-bande: 56px;
+  --duree: 200ms;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #000; }
+body {
+  min-height: 100%;
+  color: var(--c-texte);
+  font-family: var(--police-texte);
+  font-size: var(--t-texte);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body.verrou { visibility: hidden; }
+html.sans-webgl body { background: radial-gradient(ellipse at 50% 45%, #10123a 0%, #0a0a24 55%, #000 100%) fixed; }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--c-accent-vif); outline-offset: 2px; border-radius: 8px; }
+.chiffre, .tab { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.visuellement-cache { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.icone { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone.petite { width: 16px; height: 16px; }
+[hidden] { display: none !important; }
+
+/* ---------- Verre ---------- */
+.verre {
+  background: var(--verre-fond);
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--r2);
+  box-shadow: var(--ombre-1), var(--verre-reflet);
+  -webkit-backdrop-filter: var(--verre-flou);
+  backdrop-filter: var(--verre-flou);
+}
+
+/* ---------- Gabarit général ---------- */
+#app { position: relative; z-index: 1; min-height: 100vh; }
+.menu {
+  position: fixed; top: var(--e2); bottom: var(--e2); left: var(--e2);
+  width: var(--largeur-menu);
+  display: flex; flex-direction: column; gap: var(--e2);
+  padding: var(--e3) var(--e2);
+  z-index: 20;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.marque { display: flex; align-items: center; gap: var(--e1); padding: 0 var(--e1); }
+.marque-logo {
+  width: 40px; height: 40px; border-radius: var(--r1); display: grid; place-items: center; flex: none;
+  background: linear-gradient(140deg, var(--c-accent) 0%, #5d74ff 100%);
+  color: var(--c-principale); box-shadow: var(--lueur-accent);
+}
+.marque-texte { min-width: 0; }
+.marque-nom { font-family: var(--police-titre); font-weight: 700; font-size: 15px; line-height: 1.25; letter-spacing: 0.02em; }
+.marque-sous { font-size: var(--t-legende); color: var(--c-texte-3); }
+.navigation ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e05); }
+.nav-lien {
+  width: 100%; display: flex; align-items: center; gap: var(--e2);
+  padding: 10px var(--e2); border-radius: var(--r1);
+  background: transparent; border: 1px solid transparent; text-align: left;
+  color: var(--c-texte-2); font-size: 15px; font-weight: 500;
+  transition: background var(--duree), color var(--duree), border-color var(--duree), box-shadow var(--duree);
+}
+.nav-lien:hover { background: var(--c-accent-doux); color: var(--c-texte); }
+.nav-lien[aria-current="page"] {
+  color: var(--c-texte); background: linear-gradient(90deg, rgba(148,170,255,0.30), rgba(148,170,255,0.08));
+  border-color: rgba(148,170,255,0.45); box-shadow: var(--lueur-accent);
+}
+.nav-lien[aria-current="page"] .icone { color: var(--c-accent-vif); }
+.nav-court { display: none; }
+.nav-separateur { height: 1px; background: var(--verre-bord); margin: var(--e1) var(--e1); }
+
+/* ---------- Panneau de synchronisation ---------- */
+.zone-sync { margin-top: var(--e1); }
+.bouton-sync-icone { display: none; }
+.panneau-sync { display: flex; flex-direction: column; gap: 10px; padding: 12px var(--e2); border-radius: var(--r2); background: rgba(0, 10, 46, 0.45); border: 1px solid var(--verre-bord); }
+.sync-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--e1); font-weight: 600; font-size: 15px; }
+.interrupteur {
+  position: relative; width: 44px; height: 24px; flex: none; border-radius: var(--r-pilule);
+  border: 1px solid rgba(255,255,255,0.30); padding: 0;
+  background: rgba(140, 146, 170, 0.45);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background var(--duree), box-shadow var(--duree), border-color var(--duree);
+}
+.interrupteur::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.45); transition: transform var(--duree);
+}
+.interrupteur[aria-checked="true"] { background: var(--c-accent); border-color: var(--c-accent-vif); box-shadow: var(--lueur-accent); }
+.interrupteur[aria-checked="true"]::after { transform: translateX(20px); }
+.pastille-etat { display: flex; align-items: flex-start; gap: var(--e1); font-size: 14px; line-height: 1.35; }
+.point { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 4px; background: #9aa0b4; }
+.pastille-etat[data-etat="ok"] .point { background: var(--c-vert); box-shadow: 0 0 10px var(--c-vert); animation: pulsation 2.4s ease-in-out infinite; }
+.pastille-etat[data-etat="pause"] .point { background: #9aa0b4; }
+.pastille-etat[data-etat="lecture"] .point { background: #4DA3FF; box-shadow: 0 0 10px #4DA3FF; }
+.pastille-etat[data-etat="reconnexion"] .point { background: var(--c-orange); box-shadow: 0 0 10px var(--c-orange); }
+.pastille-etat[data-etat="illisible"] .point { background: var(--c-rouge); box-shadow: 0 0 10px var(--c-rouge); }
+.pastille-etat[data-etat="aucun"] .point { background: #9aa0b4; }
+@keyframes pulsation { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
+.sync-raison { font-size: var(--t-legende); color: var(--c-texte-2); margin: 0; }
+.sync-infos { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px var(--e1); font-size: var(--t-legende); }
+.sync-infos dt { color: var(--c-texte-3); }
+.sync-infos dd { margin: 0; color: var(--c-texte); overflow-wrap: anywhere; }
+.sync-aide { font-size: var(--t-legende); color: var(--c-texte-2); margin: 0; padding: var(--e1) 12px; border-radius: var(--r1); background: rgba(148,170,255,0.10); border: 1px solid rgba(148,170,255,0.22); }
+.sync-boutons { display: flex; flex-direction: column; gap: var(--e1); }
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e1);
+  min-height: 44px; padding: 10px var(--e2); border-radius: var(--r1);
+  font-weight: 600; font-size: 15px; border: 1px solid transparent;
+  transition: transform var(--duree), box-shadow var(--duree), background var(--duree), border-color var(--duree);
+}
+.btn-principal { background: linear-gradient(140deg, #A9BAFF 0%, var(--c-accent) 60%, #7D95FF 100%); color: var(--c-principale); box-shadow: var(--lueur-accent); }
+.btn-principal:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(148,170,255,0.7); }
+.btn-secondaire { background: rgba(148,170,255,0.10); border-color: rgba(148,170,255,0.40); color: var(--c-texte); }
+.btn-secondaire:hover { background: rgba(148,170,255,0.20); }
+.btn-lien { min-height: 32px; padding: 4px var(--e1); background: none; border: none; color: var(--c-accent-vif); font-weight: 500; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.btn-alerte { background: rgba(255,176,32,0.16); border-color: var(--c-orange); color: #FFE2A8; }
+
+/* ---------- Bande du haut (téléphone) ---------- */
+.bande-mobile { display: none; }
+
+/* ---------- Contenu ---------- */
+.contenu {
+  margin-left: calc(var(--largeur-menu) + var(--e2) * 2);
+  padding: var(--e4) var(--e4) var(--e8);
+  max-width: 1480px;
+}
+.vue { display: flex; flex-direction: column; gap: var(--e3); }
+.entete-vue { display: flex; flex-direction: column; gap: var(--e05); }
+.titre { font-family: var(--police-titre); font-size: var(--t-titre); font-weight: 600; line-height: 1.15; margin: 0; letter-spacing: 0.01em; text-shadow: 0 0 28px rgba(148,170,255,0.45); overflow-wrap: anywhere; }
+.sous-titre { margin: 0; color: var(--c-texte-2); font-size: var(--t-texte); }
+.titre-section { font-family: var(--police-titre); font-size: var(--t-sous); font-weight: 600; margin: 0; line-height: 1.25; }
+.legende { font-size: var(--t-legende); color: var(--c-texte-3); margin: 0; }
+
+/* Réponse principale */
+.reponse { display: flex; align-items: center; gap: var(--e2); padding: var(--e3); font-size: 18px; line-height: 1.45; }
+.reponse-texte { margin: 0; font-weight: 500; }
+.reponse-texte strong { color: var(--c-accent-vif); font-weight: 700; }
+
+/* Statuts : couleur + icône + mot */
+.statut { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: var(--r-pilule); font-size: var(--t-legende); font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; border: 1px solid; }
+.statut .icone { width: 16px; height: 16px; stroke-width: 2.2; }
+.statut-vert { color: var(--c-vert); background: rgba(57,255,158,0.12); border-color: rgba(57,255,158,0.45); text-shadow: 0 0 10px rgba(57,255,158,0.5); }
+.statut-orange { color: var(--c-orange); background: rgba(255,176,32,0.12); border-color: rgba(255,176,32,0.45); text-shadow: 0 0 10px rgba(255,176,32,0.45); }
+.statut-rouge { color: var(--c-rouge); background: rgba(255,77,109,0.13); border-color: rgba(255,77,109,0.50); text-shadow: 0 0 10px rgba(255,77,109,0.5); }
+.statut-neutre { color: var(--c-accent-vif); background: rgba(148,170,255,0.12); border-color: rgba(148,170,255,0.40); }
+
+/* Grilles responsives : 4 KPI en ligne, 2 × 2 sur tablette, 1 colonne sur téléphone */
+.grille-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e3); }
+.grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); }
+.grille-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e3); }
+.col-large { grid-column: 1 / -1; }
+
+/* Carte KPI avec jauge */
+.carte-kpi { position: relative; padding: var(--e3); display: flex; flex-direction: column; gap: 12px; min-width: 0; transition: transform var(--duree), box-shadow var(--duree), border-color var(--duree); }
+.carte-kpi:hover, .carte:hover { transform: translateY(-4px); box-shadow: var(--ombre-2), var(--lueur-accent), var(--verre-reflet); border-color: rgba(148,170,255,0.45); }
+.carte-kpi-haut { display: flex; align-items: center; justify-content: space-between; gap: var(--e1); }
+.carte-kpi-titre { font-size: 14px; font-weight: 600; color: var(--c-texte-2); text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
+.valeur-kpi { display: flex; align-items: baseline; gap: var(--e1); flex-wrap: wrap; line-height: 1; }
+.valeur-nombre { font-size: var(--t-chiffre); font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 0 22px rgba(148,170,255,0.55); }
+.valeur-unite { font-size: var(--t-legende); font-weight: 600; color: var(--c-texte-2); letter-spacing: 0.06em; }
+.carte-kpi-bas { display: flex; align-items: center; justify-content: space-between; gap: var(--e1); flex-wrap: wrap; }
+.mini-jauge { width: 100%; height: 64px; display: block; }
+.mini-jauge .zone { fill: none; stroke-width: 6; stroke-linecap: butt; opacity: 0.30; }
+.mini-jauge .fond-arc { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+.mini-jauge .arc-valeur { fill: none; stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 6px currentColor); }
+.mini-jauge .bout { filter: drop-shadow(0 0 6px currentColor); }
+.carte-kpi.illumine { animation: illumination 2s ease-out; }
+@keyframes illumination { 0% { box-shadow: 0 0 0 2px var(--c-accent-vif), 0 0 48px rgba(148,170,255,0.95); } 100% { box-shadow: var(--ombre-1), var(--verre-reflet); } }
+
+/* Infobulle de formule */
+.info { position: relative; display: inline-flex; }
+.info-bouton { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba(148,170,255,0.12); border: 1px solid rgba(148,170,255,0.3); color: var(--c-accent-vif); padding: 0; }
+.info-bulle {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: min(280px, 80vw);
+  padding: 12px 14px; border-radius: var(--r1); font-size: var(--t-legende); line-height: 1.45; color: var(--c-texte);
+  background: var(--verre-fond-fort); border: 1px solid var(--verre-bord); box-shadow: var(--ombre-2);
+  -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou);
+  opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity var(--duree), transform var(--duree), visibility var(--duree);
+  text-transform: none; letter-spacing: 0; font-weight: 400;
+}
+.info:hover .info-bulle, .info:focus-within .info-bulle { opacity: 1; visibility: visible; transform: none; }
+
+/* Cartes de graphique */
+.carte { padding: var(--e3); display: flex; flex-direction: column; gap: 12px; min-width: 0; transition: transform var(--duree), box-shadow var(--duree), border-color var(--duree); }
+.carte-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e2); }
+.carte-titres { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.carte-titre { font-family: var(--police-titre); font-size: 20px; font-weight: 600; margin: 0; line-height: 1.25; }
+.graphique { width: 100%; height: 340px; min-width: 0; }
+.graphique.haut { height: 460px; }
+.graphique.jauge { height: 380px; }
+.graphique-vide { display: grid; place-items: center; text-align: center; color: var(--c-texte-2); font-size: 14px; padding: var(--e3); }
+.pied-carte { display: flex; align-items: center; gap: var(--e1); flex-wrap: wrap; font-size: 14px; color: var(--c-texte-2); }
+
+/* Points d'attention */
+.liste-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.point-attention { display: flex; flex-direction: column; gap: var(--e1); padding: var(--e2); border-radius: var(--r1); background: rgba(0,10,46,0.40); border: 1px solid rgba(148,170,255,0.18); }
+.point-attention .statut, .reponse .statut { align-self: flex-start; }
+.resume-sync { display: none; }
+.point-attention p { margin: 0; color: var(--c-texte); font-size: 15px; }
+
+/* Tableaux */
+.filtres { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: flex-end; }
+.champ { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-legende); color: var(--c-texte-2); min-width: 0; flex: 1 1 220px; }
+.champ input, .champ select {
+  min-height: 44px; padding: 8px 12px; border-radius: var(--r1); font-size: 15px;
+  background: rgba(0,10,46,0.6); border: 1px solid var(--verre-bord); color: var(--c-texte);
+}
+.champ select option { background: var(--c-principale); color: var(--c-texte); }
+.barre-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--e2); }
+.table-conteneur { width: 100%; }
+table.tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.tableau th { text-align: left; font-weight: 600; color: var(--c-texte-2); font-size: var(--t-legende); text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 8px; border-bottom: 1px solid var(--verre-bord); white-space: nowrap; }
+.tableau td { padding: 10px 8px; border-bottom: 1px solid rgba(148,170,255,0.10); vertical-align: middle; }
+.tableau td.nombre, .tableau th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+.tableau tbody tr.ligne-client:hover { background: rgba(148,170,255,0.08); }
+.tableau tr.ligne-detail > td { background: rgba(0,10,46,0.45); padding: var(--e2); }
+.tri { background: none; border: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; align-items: center; gap: 4px; }
+.tri[aria-pressed="true"] { color: var(--c-accent-vif); }
+.bouton-client { background: none; border: none; padding: 4px 0; color: var(--c-texte); font-weight: 600; text-align: left; display: inline-flex; align-items: center; gap: 6px; }
+.bouton-client .icone { transition: transform var(--duree); width: 16px; height: 16px; }
+.bouton-client[aria-expanded="true"] .icone { transform: rotate(90deg); }
+.sous-tableau { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sous-tableau th, .sous-tableau td { padding: 6px 8px; border-bottom: 1px solid rgba(148,170,255,0.10); text-align: left; }
+.sous-tableau td.nombre, .sous-tableau th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Recommandations */
+.liste-recos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--e2); }
+.reco { padding: var(--e2); border-radius: var(--r1); background: rgba(0,10,46,0.40); border: 1px solid rgba(148,170,255,0.18); display: flex; flex-direction: column; gap: var(--e1); }
+.reco-montant { font-size: 32px; font-weight: 700; color: var(--c-vert); text-shadow: 0 0 16px rgba(57,255,158,0.55); line-height: 1.1; }
+.reco p { margin: 0; font-size: 14px; color: var(--c-texte-2); }
+.reco h3 { margin: 0; font-size: 16px; }
+
+/* Bandeau d'alerte */
+.bandeau { display: flex; gap: 12px; align-items: flex-start; padding: var(--e2); border-radius: var(--r1); font-size: 15px; }
+.bandeau p { margin: 0; }
+.bandeau-erreur { background: rgba(255,77,109,0.14); border: 1px solid rgba(255,77,109,0.55); }
+.bandeau-info { background: rgba(255,176,32,0.12); border: 1px solid rgba(255,176,32,0.45); }
+.bandeau .btn-lien { margin-left: auto; }
+
+/* États : chargement, vide, erreur */
+.squelette { display: flex; flex-direction: column; gap: var(--e3); }
+.os { border-radius: var(--r2); background: linear-gradient(90deg, rgba(148,170,255,0.08) 0%, rgba(148,170,255,0.20) 50%, rgba(148,170,255,0.08) 100%); background-size: 200% 100%; animation: chatoiement 1.4s linear infinite; border: 1px solid rgba(148,170,255,0.14); }
+@keyframes chatoiement { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.etat-vide { padding: var(--e5) var(--e4); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--e2); }
+.etat-vide p { margin: 0; color: var(--c-texte-2); max-width: 560px; }
+.zone-depot { width: 100%; max-width: 560px; padding: var(--e4) var(--e3); border-radius: var(--r2); border: 2px dashed rgba(148,170,255,0.5); background: rgba(148,170,255,0.06); display: flex; flex-direction: column; align-items: center; gap: var(--e1); color: var(--c-texte-2); }
+.zone-depot .icone { width: 40px; height: 40px; color: var(--c-accent-vif); }
+.boutons-ligne { display: flex; gap: var(--e2); flex-wrap: wrap; justify-content: center; }
+.voile-depot { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(0,10,46,0.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.voile-depot .zone-depot { border-color: var(--c-accent-vif); font-size: var(--t-sous); font-family: var(--police-titre); color: var(--c-texte); }
+
+/* Toasts */
+.toasts { position: fixed; top: var(--e3); right: var(--e3); z-index: 100; display: flex; flex-direction: column; gap: var(--e1); width: min(400px, calc(100vw - 32px)); }
+.toast { display: flex; gap: 12px; align-items: flex-start; padding: 14px var(--e2); border-radius: var(--r1); background: var(--verre-fond-fort); border: 1px solid var(--verre-bord); box-shadow: var(--ombre-2); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); font-size: 15px; animation: entreeToast 240ms ease-out; }
+.toast p { margin: 0; }
+.toast-succes .icone { color: var(--c-vert); }
+.toast-erreur .icone { color: var(--c-rouge); }
+.toast-info .icone { color: var(--c-accent-vif); }
+@keyframes entreeToast { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* Fenêtre de confirmation */
+.voile-modale { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: var(--e2); background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.modale { width: min(480px, 100%); padding: var(--e4); display: flex; flex-direction: column; gap: var(--e2); background: var(--verre-fond-fort); }
+.modale h2 { margin: 0; font-family: var(--police-titre); font-size: var(--t-sous); }
+.modale p { margin: 0; color: var(--c-texte-2); }
+.modale .boutons-ligne { justify-content: flex-end; }
+
+/* Paramètres */
+details.parametres { padding: var(--e2) var(--e3); }
+details.parametres summary { cursor: pointer; font-weight: 600; }
+.liste-params { margin: var(--e2) 0 0; padding-left: 20px; color: var(--c-texte-2); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Message sans JavaScript */
+.sans-js { position: relative; z-index: 2; margin: 48px auto; max-width: 560px; padding: 24px; color: #fff; }
+
+/* ---------- Écrans moyens : 2 × 2 ---------- */
+@media (max-width: 1279px) {
+  .grille-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .liste-recos { grid-template-columns: 1fr; }
+}
+/* ---------- Tablette : menu replié en rail d'icônes ---------- */
+@media (max-width: 1199px) and (min-width: 768px) {
+  .menu { width: var(--largeur-rail); padding: var(--e2) 12px; align-items: center; overflow: visible; }
+  .marque-texte, .nav-texte { display: none; }
+  .marque { padding: 0; }
+  .nav-lien { justify-content: center; padding: 12px; }
+  .nav-lien .nav-bulle { position: absolute; }
+  .navigation li { position: relative; }
+  .navigation li:hover .nav-infobulle, .navigation li:focus-within .nav-infobulle { opacity: 1; visibility: visible; }
+  .nav-infobulle { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 6px 10px; border-radius: 8px; font-size: var(--t-legende); background: var(--verre-fond-fort); border: 1px solid var(--verre-bord); opacity: 0; visibility: hidden; transition: opacity var(--duree); z-index: 40; pointer-events: none; }
+  .zone-sync { position: relative; display: flex; justify-content: center; }
+  .bouton-sync-icone { display: grid; place-items: center; position: relative; width: 52px; height: 52px; border-radius: var(--r1); background: rgba(148,170,255,0.10); border: 1px solid var(--verre-bord); color: var(--c-accent-vif); padding: 0; }
+  .bouton-sync-icone .point { position: absolute; top: 6px; right: 6px; margin: 0; }
+  .zone-sync .panneau-sync { display: none; position: fixed; left: calc(var(--largeur-rail) + 32px); bottom: var(--e2); width: 300px; z-index: 50; background: var(--verre-fond-fort); box-shadow: var(--ombre-2); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
+  .zone-sync.ouvert .panneau-sync { display: flex; }
+  .contenu { margin-left: calc(var(--largeur-rail) + var(--e2) * 2); padding: var(--e3) var(--e3) var(--e8); }
+}
+@media (min-width: 1200px) { .nav-infobulle { display: none; } }
+
+/* ---------- Téléphone : barre d'onglets en bas + bande compacte en haut ---------- */
+@media (max-width: 767px) {
+  .menu { top: auto; bottom: 0; left: 0; right: 0; width: auto; height: var(--hauteur-barre); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-radius: var(--r2) var(--r2) 0 0; flex-direction: row; overflow: visible; background: var(--verre-fond-fort); }
+  .marque, .nav-separateur, .nav-infobulle, .menu .zone-sync { display: none; }
+  .navigation { width: 100%; }
+  .navigation ul { flex-direction: row; justify-content: space-between; gap: 2px; }
+  .navigation li { flex: 1 1 0; min-width: 0; }
+  .nav-lien { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11px; text-align: center; justify-content: center; min-height: 56px; }
+  .nav-texte { display: none; }
+  .nav-court { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bande-mobile { display: flex; position: sticky; top: 0; z-index: 30; align-items: center; gap: var(--e1); min-height: var(--hauteur-bande); padding: 8px var(--e2); border-radius: 0 0 var(--r2) var(--r2); background: var(--verre-fond-fort); }
+  .bande-mobile .marque-logo { width: 32px; height: 32px; border-radius: 10px; }
+  .bande-mobile .zone-sync { flex: 1; min-width: 0; margin: 0; position: static; }
+  .bande-mobile .bouton-sync-icone { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 10px; border-radius: var(--r-pilule); background: rgba(148,170,255,0.10); border: 1px solid var(--verre-bord); color: var(--c-texte); font-size: var(--t-legende); text-align: left; }
+  .bande-mobile .bouton-sync-icone .point { margin: 0; }
+  .bande-mobile .bouton-sync-icone .icone { display: none; }
+  .resume-sync { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .bande-mobile .panneau-sync { display: none; position: fixed; left: 8px; right: 8px; top: calc(var(--hauteur-bande) + 8px); z-index: 50; max-height: calc(100vh - var(--hauteur-bande) - var(--hauteur-barre) - 24px); overflow-y: auto; background: var(--verre-fond-fort); box-shadow: var(--ombre-2); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
+  .bande-mobile .zone-sync.ouvert .panneau-sync { display: flex; }
+  .contenu { margin-left: 0; padding: var(--e2) var(--e2) calc(var(--hauteur-barre) + var(--e4)); }
+  .grille-kpi, .grille-2, .grille-3 { grid-template-columns: 1fr; }
+  .graphique { height: 300px; }
+  .graphique.haut { height: 420px; }
+  .graphique.jauge { height: 320px; }
+  .reponse { padding: var(--e2); font-size: 16px; flex-direction: column; align-items: flex-start; gap: var(--e1); }
+  .toasts { top: auto; bottom: calc(var(--hauteur-barre) + 12px); right: 16px; }
+  /* Tableau en cartes : aucun défilement horizontal */
+  .tableau thead { display: none; }
+  .tableau, .tableau tbody, .tableau tr, .tableau td { display: block; width: 100%; }
+  .tableau tr.ligne-client { padding: 12px 0; border-bottom: 1px solid var(--verre-bord); }
+  .tableau td { border: none; padding: 4px 0; display: flex; justify-content: space-between; gap: var(--e2); text-align: right; }
+  .tableau td::before { content: attr(data-libelle); color: var(--c-texte-3); font-size: var(--t-legende); text-align: left; }
+  .tableau td.cellule-client::before { content: none; }
+  .tableau td.nombre { text-align: right; }
+  .sous-tableau thead { display: none; }
+  .sous-tableau, .sous-tableau tbody, .sous-tableau tr, .sous-tableau td { display: block; width: 100%; }
+  .sous-tableau tr { padding: 8px 0; border-bottom: 1px solid rgba(148,170,255,0.15); }
+  .sous-tableau td { display: flex; justify-content: space-between; gap: 12px; border: none; padding: 2px 0; }
+  .sous-tableau td::before { content: attr(data-libelle); color: var(--c-texte-3); }
+}
+
+/* ---------- Réduire les animations ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .carte-kpi:hover, .carte:hover, .btn-principal:hover { transform: none; }
+  .carte-kpi.illumine { box-shadow: 0 0 0 2px var(--c-accent-vif), var(--lueur-accent); }
+}
+
+</style>
+<!-- Bibliothèques autorisées, version exacte. SheetJS : empreinte SRI à ajouter (voir rapport). -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js" integrity="sha384-pPi0zxBAoDu6+JXW/C68UZLvBUUtU+7zonhif43rqj7pxsGyqyqzcian2Rj37Rss" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script type="importmap">{
+ "imports": {
+  "three": "https://unpkg.com/three@0.143.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.143.0/examples/jsm/"
+ },
+ "integrity": {
+  "https://unpkg.com/three@0.143.0/build/three.module.js": "sha384-rkhRzjkxQRTIq6KfhMlmDK0WeNc7zppOEgXQbexSP7iFO7OilyNewEUMC02ojJ3o",
+  "https://unpkg.com/three@0.143.0/examples/jsm/postprocessing/EffectComposer.js": "sha384-SIrp6vD3R+Lsa9wTNuSpRwd9MrhzKz2BCic6L3ByR2ZVQrexZHjZ7Aq3XlRriRo1",
+  "https://unpkg.com/three@0.143.0/examples/jsm/postprocessing/RenderPass.js": "sha384-J5RAwjDaiGdrAx5MkmFcZtGamVvtYxBBcb1IcNwuyddWhcDgqI4rWQSeup1MyGTt",
+  "https://unpkg.com/three@0.143.0/examples/jsm/postprocessing/ShaderPass.js": "sha384-xvo6Q9Hy36UeJBrrU73tceyKTHcSvGN2r3cSlpwisw2zogvABGXox2cPDCISOwqz",
+  "https://unpkg.com/three@0.143.0/examples/jsm/postprocessing/UnrealBloomPass.js": "sha384-LzR9yOMqWlLXK9LJuWORyG+g4TEeJS0+Boi53r5Z/dhZvuUKJSPiBKJgHdQ9Yomz",
+  "https://unpkg.com/three@0.143.0/examples/jsm/postprocessing/MaskPass.js": "sha384-aajyJn9N9Y3Y/d12Sq5spAf/Fp4ZrY6D0a9oOTn+HGtXdc/3VNVK9LfgS2G3Z1mg",
+  "https://unpkg.com/three@0.143.0/examples/jsm/postprocessing/Pass.js": "sha384-TKciPaDwZ6JCZY2WWxzNCFwQX20rKC4upPTwDzqO35C08e3YuKBNiKJ3rIPaLslw",
+  "https://unpkg.com/three@0.143.0/examples/jsm/shaders/GammaCorrectionShader.js": "sha384-47Kl6z1E6aBeP4qRhKiq1K/mB+NMxiKmyNs61cZLSXMHrNifLNQAn3SMjDtw37ky",
+  "https://unpkg.com/three@0.143.0/examples/jsm/shaders/CopyShader.js": "sha384-c09h2kFsLrxsUc5g5Jy/aTzUV46TMaLt9+d1jTLwHUa/RGqbw7yYmbZEEO3CuhV7",
+  "https://unpkg.com/three@0.143.0/examples/jsm/shaders/LuminosityHighPassShader.js": "sha384-m81NrnUmunNdHBxfy+3Zh0arf8Dhr6v9VRhXhoiKhK7sCQY65LIjucLg100m8prQ"
+ }
+}</script>
+</head>
+<body class="verrou">
+<noscript><div class="sans-js verre">Cette application a besoin de JavaScript pour lire votre fichier Excel. Activez JavaScript puis rechargez la page.</div><style>body.verrou{visibility:visible}</style></noscript>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="app">
+  <aside class="menu verre" aria-label="Menu principal">
+    <div class="marque">
+      <div class="marque-logo" aria-hidden="true"><svg viewBox="0 0 24 24" class="icone"><path d="M4 18c3-8 13-8 16 0"/><path d="M7 18c2-4.5 8-4.5 10 0"/><path d="M12 3v4"/><path d="M5 6.5l2.2 2.8"/><path d="M19 6.5l-2.2 2.8"/></svg></div>
+      <div class="marque-texte"><div class="marque-nom" data-entreprise>Fil d'Atlas Textile SARL</div><div class="marque-sous">Pilotage du cash</div></div>
+    </div>
+    <nav class="navigation" aria-label="Écrans"><ul id="liste-nav"></ul></nav>
+    <div id="emplacement-sync"></div>
+  </aside>
+  <header class="bande-mobile" aria-label="Synchronisation">
+    <div class="marque-logo" aria-hidden="true"><svg viewBox="0 0 24 24" class="icone"><path d="M4 18c3-8 13-8 16 0"/><path d="M7 18c2-4.5 8-4.5 10 0"/><path d="M12 3v4"/><path d="M5 6.5l2.2 2.8"/><path d="M19 6.5l-2.2 2.8"/></svg></div>
+    <div id="emplacement-sync-mobile" class="emplacement-mobile"></div>
+  </header>
+  <main id="contenu" class="contenu" tabindex="-1"></main>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<input type="file" id="champ-fichier" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+<script type="module">
+/* =====================================================================
+   FOND ÉTOILÉ · scène Three.js « Starfield Close » (r0.143.0)
+   Paramètres figés selon le cahier des charges (valeurs finales imposées).
+   ===================================================================== */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { GammaCorrectionShader } from 'three/addons/shaders/GammaCorrectionShader.js';
+import { CopyShader } from 'three/addons/shaders/CopyShader.js';
+
+(function demarrerFond() {
+  // Sécurité : rien n'est dessiné si la page est affichée dans un autre site
+  if (window.top !== window.self) return;
+
+  const CONFIG = Object.freeze({
+    bgColor: '#0a0a24',
+    flameColor: '#aee9ff',
+    flameColor2: '#c79bff',
+    flameAmt: 0,
+    colorA: '#aef6cf',
+    colorB: '#5fe6a0',
+    colorC: '#eafff2',
+    opacity: 2,
+    pointSize: 37,
+    brightness: 1.5,
+    drift: 0,
+    twinkle: 1,
+    spin: 0.02,
+    repelRadius: 3.5,
+    repelStrength: 1.1,
+    scrollPush: 11.7,
+    scrollDrift: 4,
+    scrollSpin: 0.1,
+    parallax: 1.2
+  });
+  const LAYERS = { NONE: 0, TORUS_SCENE: 1, BLOOM_SCENE: 2, ENTIRE_SCENE: 3 };
+  const reduire = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function hexToVec3(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  }
+
+  const canvas = document.getElementById('scene');
+  let renderer;
+  try {
+    renderer = new THREE.WebGL1Renderer({ canvas, antialias: true });
+  } catch (e) {
+    document.documentElement.classList.add('sans-webgl');
+    return;
+  }
+  // Densité de pixels plafonnée à 2 pour préserver les téléphones (hypothèse de performance)
+  const ratio = () => Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(ratio());
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.Fog(0x000000, 0, 15);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 80);
+  camera.position.set(0, 0, 5);
+  camera.layers.enable(LAYERS.TORUS_SCENE);
+  camera.layers.enable(LAYERS.BLOOM_SCENE);
+  camera.layers.enable(LAYERS.ENTIRE_SCENE);
+  scene.add(camera);
+
+  /* ---------- Géométrie : nuage de 4 200 étoiles ---------- */
+  const count = 4200;
+  const depth = 30;
+  const positions = new Float32Array(count * 3);
+  const palette = new Float32Array(count);
+  const bright = new Float32Array(count);
+  const scales = new Float32Array(count);
+  const phases = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const i3 = i * 3;
+    positions[i3] = (Math.random() - 0.5) * 24;
+    positions[i3 + 1] = (Math.random() - 0.5) * 16;
+    positions[i3 + 2] = (Math.random() - 0.5) * 30;
+    palette[i] = Math.floor(Math.random() * 3);
+    bright[i] = 0.7 + Math.random() * 0.6;
+    scales[i] = 0.5 + Math.pow(Math.random(), 1.4) * 2.5;
+    phases[i] = Math.random();
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aScale', new THREE.Float32BufferAttribute(scales, 1));
+  geometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  geometry.setAttribute('aPalette', new THREE.Float32BufferAttribute(palette, 1));
+  geometry.setAttribute('aBright', new THREE.Float32BufferAttribute(bright, 1));
+
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uSize: { value: CONFIG.pointSize },
+      uOpacity: { value: 0 },
+      uDrift: { value: 0 },
+      uDepth: { value: depth },
+      uTwinkle: { value: CONFIG.twinkle },
+      uCursor: { value: new THREE.Vector3() },
+      uRepelRadius: { value: CONFIG.repelRadius },
+      uRepelStrength: { value: CONFIG.repelStrength },
+      uActivity: { value: 0 },
+      uColorA: { value: hexToVec3(CONFIG.colorA) },
+      uColorB: { value: hexToVec3(CONFIG.colorB) },
+      uColorC: { value: hexToVec3(CONFIG.colorC) },
+      uBrightness: { value: CONFIG.brightness }
+    },
+    vertexShader: `
+uniform float uTime; uniform float uSize; uniform float uDrift; uniform float uDepth; uniform float uTwinkle;
+uniform vec3 uCursor; uniform float uRepelRadius; uniform float uRepelStrength; uniform float uActivity;
+uniform vec3 uColorA; uniform vec3 uColorB; uniform vec3 uColorC;
+attribute float aScale; attribute float aPhase; attribute float aPalette; attribute float aBright;
+varying vec3 vColor; varying float vTwinkle;
+void main() {
+  vec3 pos = position;
+  // Endless drift toward +Z with mod-wrap.
+  pos.z = mod(pos.z + uDrift + (uDepth * 0.5), uDepth) - (uDepth * 0.5);
+  float tw = sin(uTime * 1.6 + aPhase * 6.2831);
+  vTwinkle = (1.0 - uTwinkle) + uTwinkle * (0.55 + 0.45 * tw);
+  vec4 modelPosition = modelMatrix * vec4(pos, 1.0);
+  vec3 toParticle = modelPosition.xyz - uCursor;
+  float dist = length(toParticle);
+  float falloff = smoothstep(uRepelRadius, 0.0, dist);
+  modelPosition.xyz += normalize(toParticle + vec3(0.0001)) * falloff * uRepelStrength * uActivity;
+  vec4 viewPosition = viewMatrix * modelPosition;
+  gl_Position = projectionMatrix * viewPosition;
+  gl_PointSize = uSize * aScale;
+  gl_PointSize *= (1.0 / -viewPosition.z);
+  vec3 base = aPalette < 0.5 ? uColorA : (aPalette < 1.5 ? uColorB : uColorC);
+  vColor = base * aBright;
+}`,
+    fragmentShader: `
+uniform float uOpacity; uniform float uBrightness;
+varying vec3 vColor; varying float vTwinkle;
+void main() {
+  vec2 uv = gl_PointCoord - 0.5;
+  float d = length(uv);
+  if (d > 0.5) discard;
+  float strength = pow(1.0 - d * 2.0, 4.0);
+  vec3 color = mix(vec3(0.0), vColor, strength);
+  gl_FragColor = vec4(color * uBrightness, strength * uOpacity * vTwinkle);
+}`
+  });
+  const points = new THREE.Points(geometry, material);
+  points.layers.enable(LAYERS.ENTIRE_SCENE);
+  const group = new THREE.Group();
+  group.add(points);
+  scene.add(group);
+
+  /* ---------- Post-traitement : trois compositeurs ---------- */
+  const renderScene = new RenderPass(scene, camera);
+
+  const torusComposer = new EffectComposer(renderer);
+  torusComposer.renderToScreen = false;
+  torusComposer.addPass(renderScene);
+  torusComposer.addPass(new ShaderPass(GammaCorrectionShader));
+  torusComposer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.2, 0));
+  torusComposer.addPass(new ShaderPass(CopyShader));
+
+  const bloomComposer = new EffectComposer(renderer);
+  bloomComposer.renderToScreen = false;
+  bloomComposer.addPass(renderScene);
+  bloomComposer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.4, 0.55, 0));
+  bloomComposer.addPass(new ShaderPass(GammaCorrectionShader));
+
+  const finalPass = new ShaderPass({
+    uniforms: {
+      iTime: { value: 0 },
+      tDiffuse: { value: null },
+      torusTexture: { value: null },
+      bloomTexture: { value: null },
+      haloTexture: { value: null },
+      uBg: { value: hexToVec3(CONFIG.bgColor) },
+      uFlameA: { value: hexToVec3(CONFIG.flameColor) },
+      uFlameB: { value: hexToVec3(CONFIG.flameColor2) },
+      uFlameAmt: { value: CONFIG.flameAmt }
+    },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+    fragmentShader: `
+uniform float iTime; uniform sampler2D tDiffuse; uniform sampler2D bloomTexture; uniform sampler2D torusTexture; uniform sampler2D haloTexture;
+uniform vec3 uBg; uniform vec3 uFlameA; uniform vec3 uFlameB; uniform float uFlameAmt;
+varying vec2 vUv;
+vec3 warp3d(vec3 pos, float t){ float curv=.8,a=1.9,b=0.7; pos*=2.;
+  pos.x+=curv*sin(t+a*pos.y)+t*b; pos.y+=curv*cos(t+a*pos.x);
+  pos.y+=curv*sin(t+a*pos.z)+t*b; pos.z+=curv*cos(t+a*pos.y);
+  pos.z+=curv*sin(t+a*pos.x)+t*b; pos.x+=curv*cos(t+a*pos.z);
+  return 0.5+0.5*cos(pos.xyz+vec3(1,2,4)); }
+void main(){
+  vec2 uv = 2.*vUv - 1.;
+  vec3 w = pow(warp3d(vec3(uv.x, sin(uv.y), uv.y), iTime*1.5), vec3(1.5));
+  vec3 flame = 1.5*uFlameA*w.x; flame*=w.y; flame += uFlameB*w.z;
+  flame *= smoothstep(0.25, 1., abs(uv.y));
+  float md = smoothstep(-0.7, 1., -uv.y*uv.x); flame *= md*md;
+  vec3 bg = uBg * (1.0 - 0.4 * length(uv));
+  vec3 halo = texture2D(haloTexture, vUv).xyz;
+  gl_FragColor = vec4(bg + flame*uFlameAmt + texture2D(bloomTexture, vUv).xyz + texture2D(torusTexture, vUv).xyz + texture2D(tDiffuse, vUv).xyz + halo, 1.);
+}`
+  }, 'tDiffuse');
+  const finalComposer = new EffectComposer(renderer);
+  finalComposer.addPass(renderScene);
+  finalComposer.addPass(finalPass);
+  finalPass.uniforms.bloomTexture.value = bloomComposer.renderTarget1.texture;
+  finalPass.uniforms.torusTexture.value = torusComposer.renderTarget1.texture;
+
+  /* ---------- Pointeur et défilement ---------- */
+  const POINTER = { ndc: new THREE.Vector2(), world: new THREE.Vector3(), active: false, lastMove: 0, activity: 0 };
+  const mouseSmooth = { x: 0, y: 0 };
+  let scrollTarget = 0, scrollSmooth = 0, scrollCurrent = 0;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  window.addEventListener('mousemove', (e) => {
+    POINTER.ndc.x = e.clientX / window.innerWidth * 2 - 1;
+    POINTER.ndc.y = -(e.clientY / window.innerHeight * 2 - 1);
+    POINTER.active = true;
+    POINTER.lastMove = performance.now();
+  }, { passive: true });
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) POINTER.active = false; });
+
+  function recalculerDefilement() {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    scrollTarget = h > 0 ? clamp(window.scrollY / h, 0, 1) : 0;
+  }
+  window.addEventListener('scroll', recalculerDefilement, { passive: true });
+
+  const tmpVec = new THREE.Vector3();
+  const target = new THREE.Vector3();
+  function updatePointer() {
+    target.set(0, 0, 0);
+    if (POINTER.active) {
+      tmpVec.set(POINTER.ndc.x, POINTER.ndc.y, 0.5).unproject(camera);
+      const dir = tmpVec.sub(camera.position).normalize();
+      if (Math.abs(dir.z) > 1e-4) {
+        const t = -camera.position.z / dir.z;
+        if (t > 0 && Number.isFinite(t)) target.copy(camera.position).addScaledVector(dir, t);
+      }
+    }
+    POINTER.world.lerp(target, 0.12);
+    const idle = (performance.now() - POINTER.lastMove) / 1000;
+    const want = (POINTER.active && idle < 3) ? 1 : 0;
+    POINTER.activity += (want - POINTER.activity) * 0.06;
+    material.uniforms.uCursor.value.copy(POINTER.world);
+    material.uniforms.uActivity.value = POINTER.activity;
+  }
+
+  /* ---------- Mise à jour de la scène à chaque image ---------- */
+  let t0 = performance.now() / 1000;
+  const appearStart = performance.now();
+  function updateScene(now) {
+    const scroll = scrollCurrent;
+    const m = mouseSmooth;
+    const t = now / 1000;
+    const dt = Math.min(0.05, t - t0);
+    t0 = t;
+    material.uniforms.uTime.value = t;
+    material.uniforms.uDrift.value += dt * (CONFIG.drift + scroll * CONFIG.scrollDrift);
+    camera.position.set(m.x * CONFIG.parallax, m.y * CONFIG.parallax, 5 - scroll * CONFIG.scrollPush);
+    camera.lookAt(m.x * CONFIG.parallax, m.y * CONFIG.parallax, -10);
+    const elapsed = now - appearStart;
+    const fade = clamp((elapsed - 300) / 1400, 0, 1);
+    material.uniforms.uOpacity.value = fade * CONFIG.opacity;
+    group.rotation.z += dt * (CONFIG.spin + scroll * CONFIG.scrollSpin);
+  }
+
+  function renderComposers() {
+    camera.layers.set(LAYERS.TORUS_SCENE); torusComposer.render();
+    camera.layers.set(LAYERS.BLOOM_SCENE); bloomComposer.render();
+    camera.layers.set(LAYERS.ENTIRE_SCENE); finalComposer.render();
+  }
+
+  let enBoucle = false;
+  function frame() {
+    if (!enBoucle) return;
+    const now = performance.now();
+    finalPass.uniforms.iTime.value = now / 1000;
+    scrollSmooth = lerp(scrollSmooth, scrollTarget, 0.10);
+    scrollCurrent = lerp(scrollCurrent, scrollSmooth, 0.06);
+    mouseSmooth.x = lerp(mouseSmooth.x, POINTER.ndc.x, 0.06);
+    mouseSmooth.y = lerp(mouseSmooth.y, POINTER.ndc.y, 0.06);
+    updatePointer();
+    updateScene(now);
+    renderComposers();
+    requestAnimationFrame(frame);
+  }
+
+  // Image fixe quand « réduire les animations » est activé : aucune animation
+  function imageFixe() {
+    material.uniforms.uOpacity.value = CONFIG.opacity;
+    material.uniforms.uTime.value = 0;
+    finalPass.uniforms.iTime.value = 0;
+    camera.position.set(0, 0, 5);
+    camera.lookAt(0, 0, -10);
+    renderComposers();
+  }
+
+  function demarrer() {
+    if (reduire.matches) { enBoucle = false; imageFixe(); return; }
+    if (!enBoucle) { enBoucle = true; t0 = performance.now() / 1000; requestAnimationFrame(frame); }
+  }
+  reduire.addEventListener('change', demarrer);
+
+  /* ---------- Redimensionnement ---------- */
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setPixelRatio(ratio());
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    for (const c of [torusComposer, bloomComposer, finalComposer]) { c.setPixelRatio(ratio()); c.setSize(w, h); }
+    recalculerDefilement();
+    if (!enBoucle) imageFixe();
+  });
+
+  recalculerDefilement();
+  demarrer();
+})();
+</script>
+<script>
+'use strict';
+(function application() {
+
+/* =====================================================================
+   1. CONFIGURATION
+   ===================================================================== */
+
+/* Contrat de format : toute la lecture et la validation passent par cet objet.
+   Les noms sont comparés sans tenir compte des majuscules, accents et espaces. */
+const FORMAT_ATTENDU = Object.freeze({
+  factures: {
+    onglet: 'Data',
+    synonymesOnglet: ['Data', 'Données', 'Factures', 'Facturation', 'Créances', 'Feuil1', 'Sheet1'],
+    colonnes: [
+      { cle: 'numero', nom: 'N° de facture', type: 'texte', obligatoire: true, exemple: 'FA-2510-1001', synonymes: ['Numéro de facture', 'N° facture', 'No facture', 'Num facture', 'Facture', 'Référence facture'] },
+      { cle: 'client', nom: 'Client', type: 'texte', obligatoire: true, exemple: 'Tissages du Saïss', synonymes: ['Nom du client', 'Raison sociale', 'Clients'] },
+      { cle: 'bu', nom: 'BU', type: 'texte', obligatoire: false, exemple: 'Filature & Tissage', synonymes: ['Business Unit', 'Activité', 'Division', 'Pôle'], note: 'Sinon déduite du référentiel clients' },
+      { cle: 'dateFacture', nom: 'Date de facture', type: 'date', obligatoire: true, exemple: '13/10/2025', synonymes: ['Date facture', "Date d'émission", 'Date émission', 'Date'] },
+      { cle: 'montant', nom: 'Montant TTC', type: 'montant', obligatoire: true, exemple: '597 100', synonymes: ['Montant', 'Montant facturé', 'Total TTC', 'CA TTC'] },
+      { cle: 'conditions', nom: 'Conditions (j)', type: 'nombre', obligatoire: false, exemple: '60', synonymes: ['Conditions', 'Délai de paiement', 'Délai (j)', 'Conditions de paiement'] },
+      { cle: 'echeance', nom: "Date d'échéance", type: 'date', obligatoire: false, exemple: '12/12/2025', synonymes: ['Échéance', 'Date échéance', 'Date limite de paiement'], note: 'Sinon date de facture + conditions' },
+      { cle: 'statut', nom: 'Statut de paiement', type: 'texte', obligatoire: false, exemple: 'Payée', synonymes: ['Statut', 'État de paiement'] },
+      { cle: 'encaisse', nom: 'Montant encaissé', type: 'montant', obligatoire: true, exemple: '597 100', synonymes: ['Encaissé', 'Montant payé', 'Montant réglé', 'Règlement'] }
+    ]
+  },
+  clients: {
+    onglet: 'Data (tableau de droite) ou Clients',
+    synonymesOnglet: ['Clients', 'Référentiel', 'Référentiel clients'],
+    colonnes: [
+      { cle: 'code', nom: 'Code', type: 'texte', obligatoire: false, exemple: 'CL001', synonymes: ['Code client'] },
+      { cle: 'client', nom: 'Client', type: 'texte', obligatoire: true, exemple: 'Tissages du Saïss', synonymes: ['Nom du client', 'Raison sociale'] },
+      { cle: 'bu', nom: 'Business Unit', type: 'texte', obligatoire: true, exemple: 'Filature & Tissage', synonymes: ['BU', 'Activité', 'Division'] },
+      { cle: 'ville', nom: 'Ville', type: 'texte', obligatoire: true, exemple: 'Fès', synonymes: ['Localité', 'Ville du client'] },
+      { cle: 'conditions', nom: 'Conditions (j)', type: 'nombre', obligatoire: false, exemple: '60', synonymes: ['Conditions', 'Délai de paiement'] }
+    ]
+  },
+  parametres: {
+    onglet: 'Accueil',
+    libelles: [
+      { cle: 'entreprise', libelle: 'Entreprise', type: 'texte', exemple: "Fil d'Atlas Textile SARL" },
+      { cle: 'cloture', libelle: 'Date de clôture', type: 'date', exemple: '30/09/2026' },
+      { cle: 'debut', libelle: 'Début de la période', type: 'date', exemple: '01/10/2025' },
+      { cle: 'nbJours', libelle: 'Nombre de jours de la période', type: 'nombre', exemple: '365' }
+    ]
+  },
+  seuils: {
+    onglet: 'Tableau de bord',
+    libelles: [
+      { cle: 'dsoCible', libelle: 'DSO cible', defaut: 60 },
+      { cle: 'dsoRouge', libelle: "DSO : seuil d'alerte rouge", defaut: 90 },
+      { cle: 'trVert', libelle: 'Taux de recouvrement : seuil vert', defaut: 0.9 },
+      { cle: 'trRouge', libelle: 'Taux de recouvrement : seuil rouge', defaut: 0.8 },
+      { cle: 'addVert', libelle: 'Retard moyen (ADD) : seuil vert', defaut: 10 },
+      { cle: 'addRouge', libelle: 'Retard moyen (ADD) : seuil rouge', defaut: 20 },
+      { cle: 'p90Vert', libelle: 'Créances > 90 j : seuil vert', defaut: 0.05 },
+      { cle: 'p90Rouge', libelle: 'Créances > 90 j : seuil rouge', defaut: 0.15 },
+      { cle: 'impOrange', libelle: "Indice d'impact : seuil orange", defaut: 5 },
+      { cle: 'impRouge', libelle: "Indice d'impact : seuil rouge", defaut: 8 },
+      { cle: 'hypRecup', libelle: 'Hypothèse : récupération', defaut: 0.5 }
+    ]
+  }
+});
+
+/* Limites de sécurité appliquées à chaque lecture */
+const LIMITES = Object.freeze({
+  tailleMax: 10 * 1024 * 1024,
+  lignesMax: 50000,
+  colonnesMax: 200,
+  extensions: ['.xlsx', '.xlsm', '.xls', '.csv']
+});
+
+/* Synchronisation : délais (en millisecondes) */
+const SYNC = Object.freeze({
+  intervalleDirect: 2000,
+  intervalleLocal: 3000,
+  intervalleEnLigne: 60000,
+  attenteStabilite: 700,
+  essaisLecture: 3,
+  delaiEssai: 333
+});
+
+/* Nom affiché si le fichier ne le donne pas */
+const ENTREPRISE_DEFAUT = "Fil d'Atlas Textile SARL";
+
+/* Tranches d'âge de la balance âgée */
+const TRANCHES = ['Non échue', '1-30 j', '31-60 j', '61-90 j', 'Plus de 90 j'];
+const COULEURS_TRANCHES = ['#94AAFF', '#5FE6A0', '#FFE066', '#FF9F43', '#FF4D6D'];
+const COULEURS_BU = ['#5FE6A0', '#C79BFF', '#AEE9FF', '#FFD36B'];
+const COULEURS = Object.freeze({ accent: '#94AAFF', accentVif: '#C2CEFF', vert: '#39FF9E', orange: '#FFB020', rouge: '#FF4D6D', texte: '#FFFFFF', texte2: 'rgba(255,255,255,0.80)', grille: 'rgba(148,170,255,0.16)' });
+
+/* Coordonnées géographiques des villes (longitude, latitude) pour placer les points sur la carte */
+const VILLES = new Map([
+  ['casablanca', [-7.5898, 33.5731]], ['rabat', [-6.8416, 34.0209]], ['sale', [-6.7985, 34.0531]],
+  ['kenitra', [-6.5802, 34.2610]], ['fes', [-5.0078, 34.0181]], ['meknes', [-5.5473, 33.8935]],
+  ['tanger', [-5.8340, 35.7595]], ['tanger med', [-5.5000, 35.8900]], ['tetouan', [-5.3684, 35.5785]],
+  ['nador', [-2.9335, 35.1681]], ['oujda', [-1.9086, 34.6814]], ['el jadida', [-8.5007, 33.2316]],
+  ['beni mellal', [-6.3498, 32.3373]], ['azrou', [-5.2216, 33.4344]], ['marrakech', [-7.9811, 31.6295]],
+  ['agadir', [-9.5981, 30.4278]], ['safi', [-9.2372, 32.2994]], ['essaouira', [-9.7595, 31.5085]],
+  ['dakhla', [-15.9570, 23.6848]], ['laayoune', [-13.2033, 27.1253]], ['lagouira', [-17.0901, 20.8402]],
+  ['mohammedia', [-7.3830, 33.6861]], ['settat', [-7.6164, 33.0010]], ['khouribga', [-6.9063, 32.8811]],
+  ['ouarzazate', [-6.9370, 30.9189]], ['errachidia', [-4.4244, 31.9314]], ['taza', [-4.0103, 34.2100]],
+  ['al hoceima', [-3.9372, 35.2517]], ['larache', [-6.1560, 35.1932]], ['guelmim', [-10.0574, 28.9870]],
+  ['tiznit', [-9.7316, 29.6974]], ['berrechid', [-7.5872, 33.2655]], ['taroudant', [-8.8770, 30.4703]]
+]);
+
+/* Contours du Maroc entier (de Tanger à Lagouira), intégrés : aucun téléchargement */
+const CONTOUR_MAROC = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Maroc"},"geometry":{"type":"Polygon","coordinates":[[[-17.106,20.863],[-16.922,21.932],[-16.706,22.276],[-16.524,22.315],[-16.469,22.377],[-16.429,22.511],[-16.357,22.585],[-16.292,22.894],[-16.162,22.995],[-16.157,23.077],[-16.213,23.095],[-15.773,23.788],[-15.779,23.873],[-15.878,23.823],[-15.939,23.696],[-16.011,23.656],[-15.871,23.869],[-15.766,23.96],[-15.619,24.026],[-15.205,24.468],[-15.018,24.56],[-14.978,24.642],[-14.896,24.705],[-14.838,24.919],[-14.848,25.214],[-14.82,25.331],[-14.622,25.783],[-14.514,25.937],[-14.467,26.194],[-14.402,26.266],[-14.297,26.302],[-14.179,26.425],[-13.924,26.501],[-13.56,26.749],[-13.401,27.177],[-13.239,27.465],[-13.171,27.685],[-13.045,27.759],[-12.951,27.928],[-12.839,27.97],[-12.511,27.996],[-12.064,28.088],[-11.486,28.326],[-11.328,28.516],[-11.065,28.752],[-10.576,28.99],[-10.248,29.299],[-10.086,29.509],[-10.053,29.6],[-9.818,29.84],[-9.653,30.127],[-9.611,30.405],[-9.702,30.544],[-9.887,30.648],[-9.812,30.826],[-9.848,31.121],[-9.808,31.344],[-9.848,31.403],[-9.693,31.626],[-9.668,31.731],[-9.366,32.026],[-9.279,32.196],[-9.265,32.328],[-9.293,32.35],[-9.247,32.469],[-9.279,32.529],[-9.261,32.577],[-8.869,32.882],[-8.628,33.127],[-8.613,33.186],[-8.53,33.269],[-8.451,33.264],[-8.285,33.39],[-7.914,33.495],[-7.666,33.613],[-7.529,33.632],[-7.407,33.727],[-7.354,33.725],[-7.032,33.874],[-6.825,34.038],[-6.547,34.433],[-6.291,34.882],[-5.927,35.782],[-5.771,35.793],[-5.693,35.834],[-5.596,35.824],[-5.398,35.925],[-5.341,35.847],[-5.32,35.704],[-5.276,35.685],[-5.251,35.585],[-5.066,35.416],[-4.772,35.241],[-4.376,35.152],[-3.919,35.266],[-3.903,35.214],[-3.79,35.209],[-3.699,35.29],[-3.591,35.233],[-3.359,35.194],[-3.075,35.29],[-2.968,35.447],[-2.965,35.289],[-2.9,35.26],[-2.91,35.187],[-2.858,35.132],[-2.776,35.128],[-2.878,35.246],[-2.759,35.143],[-2.666,35.108],[-2.518,35.099],[-2.417,35.15],[-2.277,35.11],[-2.223,35.089],[-2.195,35.004],[-2.003,34.919],[-1.979,34.865],[-1.769,34.741],[-1.868,34.598],[-1.705,34.48],[-1.805,34.373],[-1.669,34.079],[-1.719,33.898],[-1.701,33.772],[-1.747,33.702],[-1.661,33.645],[-1.611,33.522],[-1.683,33.368],[-1.676,33.241],[-1.499,33.06],[-1.499,32.983],[-1.553,32.928],[-1.424,32.743],[-1.031,32.494],[-1.244,32.356],[-1.308,32.165],[-1.211,32.158],[-1.19,32.126],[-1.211,32.09],[-2.514,32.132],[-2.884,32.076],[-2.936,32.041],[-2.828,31.795],[-3.658,31.646],[-3.674,31.39],[-3.813,31.339],[-3.843,31.169],[-3.811,31.143],[-3.731,31.177],[-3.623,31.087],[-3.555,30.956],[-3.658,30.837],[-3.645,30.711],[-3.836,30.628],[-4.157,30.586],[-4.371,30.508],[-4.624,30.285],[-4.876,30.18],[-5.176,29.977],[-5.539,29.524],[-5.636,29.495],[-5.722,29.524],[-5.762,29.614],[-6.413,29.566],[-6.697,29.517],[-6.784,29.446],[-6.958,29.508],[-7.147,29.509],[-7.259,29.468],[-7.349,29.384],[-7.62,29.39],[-8.037,29.1],[-8.369,28.915],[-8.429,28.841],[-8.65,28.726],[-8.681,28.665],[-8.689,26.0],[-12.013,25.991],[-12.019,23.462],[-12.354,23.323],[-12.62,23.271],[-13.015,23.018],[-13.152,22.821],[-13.157,22.689],[-13.092,22.496],[-13.016,21.334],[-16.955,21.332],[-17.077,20.905],[-17.055,20.767],[-17.106,20.863]]]}}]};
+
+/* Icônes SVG intégrées (tracés 24 × 24) */
+const ICONES = Object.freeze({
+  global: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M3 12h18', 'M12 3c2.8 3 2.8 15 0 18', 'M12 3c-2.8 3-2.8 15 0 18'],
+  fil: ['M6 4h12', 'M6 20h12', 'M8 4v16', 'M16 4v16', 'M8 8l8 2.5', 'M8 12l8 2.5', 'M8 16l8 0'],
+  cintre: ['M12 6.5a2 2 0 1 1 2 2c-1.2.4-2 1-2 2.2V12', 'M12 12l-9 6h18z'],
+  maison: ['M3 11l9-7 9 7', 'M5 10v10h14V10', 'M10 20v-6h4v6'],
+  activite: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M22 20H2'],
+  tresorerie: ['M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z', 'M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7', 'M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5'],
+  clients: ['M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1', 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', 'M22 20v-1a4 4 0 0 0-3-3.9', 'M16 4.1a3.5 3.5 0 0 1 0 6.8'],
+  sync: ['M20.5 13a8.5 8.5 0 0 1-15.1 4.6L3.5 16', 'M3.5 11a8.5 8.5 0 0 1 15.1-4.6L20.5 8', 'M20.5 3.5V8H16', 'M3.5 20.5V16H8'],
+  info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 11v5.5', 'M12 7.6v.4'],
+  ok: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M7.5 12.5l3 3 6-6.5'],
+  alerte: ['M12 3.5l9.5 16.5h-19z', 'M12 10v4.5', 'M12 17.3v.4'],
+  critique: ['M8 3h8l5 5v8l-5 5H8l-5-5V8z', 'M12 7.5v5.5', 'M12 16v.4'],
+  fichier: ['M14 3H6v18h12V7z', 'M14 3v4h4', 'M9 13h6', 'M9 17h6'],
+  importer: ['M12 15V4', 'M7.5 8.5L12 4l4.5 4.5', 'M4 15v5h16v-5'],
+  exporter: ['M12 4v11', 'M7.5 10.5L12 15l4.5-4.5', 'M4 15v5h16v-5'],
+  fermer: ['M6 6l12 12', 'M18 6L6 18'],
+  chevron: ['M9 6l6 6-6 6'],
+  tri: ['M8 9l4-4 4 4', 'M8 15l4 4 4-4'],
+  logo: ['M4 18c3-8 13-8 16 0', 'M7 18c2-4.5 8-4.5 10 0', 'M12 3v4', 'M5 6.5l2.2 2.8', 'M19 6.5l-2.2 2.8']
+});
+
+/* =====================================================================
+   2. SÉCURITÉ
+   ===================================================================== */
+
+/* Protection contre l'affichage dans une fausse page : le contenu reste masqué */
+function estEncadre() {
+  try { return window.top !== window.self; } catch (e) { return true; }
+}
+if (estEncadre()) {
+  document.documentElement.classList.add('encadre');
+  return;
+}
+document.body.classList.remove('verrou');
+
+/* Noms de colonnes interdits (pollution d'objets) */
+const CLES_INTERDITES = new Set(['__proto__', 'constructor', 'prototype']);
+
+/* Erreur destinée à l'utilisateur : message clair, sans détail technique */
+class ErreurUtilisateur extends Error {
+  constructor(message, details) { super(message); this.name = 'ErreurUtilisateur'; this.details = details || null; }
+}
+
+/* Création d'éléments : uniquement createElement et textContent (jamais de HTML injecté) */
+function el(tag, props, ...enfants) {
+  const n = document.createElement(tag);
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = String(v);
+      else if (k === 'on') { for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn); }
+      else n.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  ajouterEnfants(n, enfants);
+  return n;
+}
+function ajouterEnfants(n, enfants) {
+  for (const c of enfants.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+}
+const NS_SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs) {
+  const n = document.createElementNS(NS_SVG, tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined) n.setAttribute(k, String(v));
+  return n;
+}
+function icone(nom, classe) {
+  const s = svg('svg', { viewBox: '0 0 24 24', class: 'icone' + (classe ? ' ' + classe : ''), 'aria-hidden': 'true', focusable: 'false' });
+  for (const d of (ICONES[nom] || ICONES.info)) s.append(svg('path', { d }));
+  return s;
+}
+function vider(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+function remplacer(n, ...enfants) { vider(n); ajouterEnfants(n, enfants); return n; }
+
+/* Neutralisation des formules piégées lors d'un export (=, +, -, −, @, tabulation, retour à la ligne) */
+function neutraliserCellule(valeur) {
+  if (typeof valeur !== 'string') return valeur;
+  return /^[=+\-−@\t\r\n]/.test(valeur) ? "'" + valeur : valeur;
+}
+
+/* Contrôle du fichier avant lecture : extension, taille, signature réelle */
+function verifierFichier(nom, taille) {
+  const m = /\.[^.]+$/.exec(String(nom || '').toLowerCase());
+  const ext = m ? m[0] : '';
+  if (!LIMITES.extensions.includes(ext)) {
+    throw new ErreurUtilisateur('Format refusé : seuls les fichiers .xlsx, .xlsm, .xls et .csv sont acceptés.');
+  }
+  if (taille > LIMITES.tailleMax) {
+    throw new ErreurUtilisateur(`Fichier refusé : il pèse ${formaterDecimal(taille / 1048576, 1)} Mo, la limite est de 10 Mo.`);
+  }
+  if (taille === 0) throw new ErreurUtilisateur('Le fichier est vide.');
+  return ext;
+}
+function verifierSignature(octets, ext) {
+  const b = octets;
+  const estZip = b.length > 4 && b[0] === 0x50 && b[1] === 0x4B && b[2] === 0x03 && b[3] === 0x04;
+  const estOle = b.length > 8 && b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0;
+  if ((ext === '.xlsx' || ext === '.xlsm') && !estZip) throw new ErreurUtilisateur('Le fichier porte l’extension ' + ext + ' mais ce n’est pas un vrai classeur Excel : il a été refusé.');
+  if (ext === '.xls' && !estOle && !estZip) throw new ErreurUtilisateur('Le fichier porte l’extension .xls mais ce n’est pas un vrai classeur Excel : il a été refusé.');
+  if (ext === '.csv') {
+    const n = Math.min(b.length, 4096);
+    for (let i = 0; i < n; i++) if (b[i] === 0) throw new ErreurUtilisateur('Le fichier .csv contient des données binaires : il a été refusé.');
+  }
+}
+
+/* =====================================================================
+   3. LECTURE DES DONNÉES
+   ===================================================================== */
+
+/* Normalisation des noms : sans accents, sans majuscules, espaces réduits */
+function normaliser(t) {
+  return String(t === null || t === undefined ? '' : t)
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[’'`]/g, ' ')
+    .replace(/[^a-z0-9%>]+/g, ' ').trim();
+}
+function preparerColonnes(colonnes) {
+  return colonnes.map((c) => Object.freeze({ ...c, formes: new Set([c.nom, ...c.synonymes].map(normaliser)) }));
+}
+const COLONNES_FACTURES = preparerColonnes(FORMAT_ATTENDU.factures.colonnes);
+const COLONNES_CLIENTS = preparerColonnes(FORMAT_ATTENDU.clients.colonnes);
+
+const ERREURS_EXCEL = new Set(['#n/a', '#div/0!', '#value!', '#valeur!', '#ref!', '#name?', '#nom?', '#num!', '#nombre!', '#null!', '#nul!', '#spill!', '#calc!']);
+
+function texte(v) {
+  if (v === null || v === undefined) return '';
+  return String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+}
+
+/* Lecture d'un nombre : « 1 234,56 », « 1,234.56 », « (1 234) », « 12 % » */
+function lireNombre(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'boolean' || v === null || v === undefined) return null;
+  let s = String(v).trim();
+  if (!s) return null;
+  let negatif = false;
+  if (/^\(.*\)$/.test(s)) { negatif = true; s = s.slice(1, -1).trim(); }
+  let pourcent = false;
+  if (s.endsWith('%')) { pourcent = true; s = s.slice(0, -1).trim(); }
+  s = s.replace(/(k?mad|dhs?|dirhams?)$/i, '').replace(/[\s  ']/g, '').replace(/^−/, '-');
+  if (s.startsWith('-')) { negatif = !negatif; s = s.slice(1); }
+  else if (s.startsWith('+')) s = s.slice(1);
+  const virgule = s.lastIndexOf(','), point = s.lastIndexOf('.');
+  if (virgule > -1 && point > -1) {
+    s = virgule > point ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (virgule > -1) {
+    const parts = s.split(',');
+    s = parts.length > 2 ? parts.join('') : s.replace(',', '.');
+  } else if (point > -1) {
+    const parts = s.split('.');
+    if (parts.length > 2) s = parts.join('');
+  }
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  let n = parseFloat(s);
+  if (!Number.isFinite(n)) return null;
+  if (negatif) n = -n;
+  if (pourcent) n = n / 100;
+  return n;
+}
+
+/* Lecture d'une date → nombre de jours depuis le 01/01/1970 (date Excel, jj/mm/aaaa, aaaa-mm-jj) */
+const MS_JOUR = 86400000;
+function lireDate(v) {
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v) || v < 1 || v > 2958465) return null;
+    return Math.floor(v) - 25569;
+  }
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : Math.floor(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / MS_JOUR);
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  let m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?:\s.*)?$/.exec(s);
+  if (m) {
+    let a = parseInt(m[3], 10); if (a < 100) a += 2000;
+    return dateValide(a, parseInt(m[2], 10), parseInt(m[1], 10));
+  }
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/.exec(s);
+  if (m) return dateValide(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10));
+  const n = lireNombre(s);
+  return n !== null && n > 20000 && n < 80000 ? Math.floor(n) - 25569 : null;
+}
+function dateValide(a, mo, j) {
+  if (mo < 1 || mo > 12 || j < 1 || j > 31) return null;
+  const t = Date.UTC(a, mo - 1, j);
+  const d = new Date(t);
+  if (d.getUTCMonth() !== mo - 1) return null;
+  return Math.floor(t / MS_JOUR);
+}
+
+/* Lecture brute d'une feuille SheetJS en tableau de lignes (valeurs seulement) */
+function lireFeuille(ws, bilan) {
+  const lignes = [];
+  const refTexte = ws && (ws['!fullref'] || ws['!ref']);
+  if (!refTexte) return lignes;
+  const complete = XLSX.utils.decode_range(refTexte);
+  if (complete.e.r - complete.s.r + 1 > LIMITES.lignesMax + 10) {
+    throw new ErreurUtilisateur(`Fichier refusé : il dépasse la limite de ${formaterEntier(LIMITES.lignesMax)} lignes.`);
+  }
+  const plage = XLSX.utils.decode_range(ws['!ref']);
+  const cMax = Math.min(plage.e.c, LIMITES.colonnesMax - 1);
+  for (let r = 0; r <= plage.e.r; r++) {
+    const ligne = new Array(cMax + 1).fill(null);
+    if (r >= plage.s.r) {
+      for (let c = plage.s.c; c <= cMax; c++) {
+        const cell = ws[XLSX.utils.encode_cell({ r, c })];
+        ligne[c] = valeurCellule(cell, bilan);
+      }
+    }
+    lignes.push(ligne);
+  }
+  return lignes;
+}
+function valeurCellule(cell, bilan) {
+  if (!cell) return null;
+  if (cell.t === 'e') { bilan.cellulesErreur++; return null; }
+  if (cell.t === 'z' || cell.v === undefined || cell.v === null) {
+    if (cell.f) bilan.formulesSansValeur++;
+    return null;
+  }
+  if (cell.t === 'n') return Number.isFinite(cell.v) ? cell.v : null;
+  if (cell.t === 'b') return cell.v ? 'VRAI' : 'FAUX';
+  if (cell.t === 'd') return cell.v instanceof Date ? cell.v : null;
+  const s = String(cell.v);
+  if (ERREURS_EXCEL.has(s.trim().toLowerCase())) { bilan.cellulesErreur++; return null; }
+  return s;
+}
+
+/* Recherche d'un onglet par son nom (tolère accents, majuscules, espaces) */
+function trouverOnglet(wb, synonymes) {
+  const voulus = synonymes.map(normaliser);
+  for (const v of voulus) {
+    const nom = wb.SheetNames.find((n) => normaliser(n) === v);
+    if (nom) return nom;
+  }
+  return null;
+}
+
+/* Correspondance colonne ↔ en-tête dans un segment de colonnes */
+function associerColonnes(entetes, debut, fin, colonnes, bilan) {
+  const idx = Object.create(null);
+  for (let c = debut; c <= fin; c++) {
+    const brut = entetes[c];
+    if (brut === null || brut === undefined) continue;
+    const brutTexte = String(brut).trim();
+    if (CLES_INTERDITES.has(brutTexte) || CLES_INTERDITES.has(normaliser(brutTexte).replace(/ /g, '_'))) { bilan.colonnesIgnorees.push(brutTexte); continue; }
+    const n = normaliser(brutTexte);
+    for (const col of colonnes) {
+      if (idx[col.cle] === undefined && col.formes.has(n)) { idx[col.cle] = c; break; }
+    }
+  }
+  return idx;
+}
+function compterCorrespondances(entetes, debut, fin, colonnes) {
+  let n = 0;
+  for (let c = debut; c <= fin; c++) {
+    const v = normaliser(entetes[c]);
+    if (v && colonnes.some((col) => col.formes.has(v))) n++;
+  }
+  return n;
+}
+/* Segments : groupes de colonnes contiguës non vides de la ligne d'en-têtes */
+function segments(entetes) {
+  const res = [];
+  let debut = -1;
+  for (let c = 0; c <= entetes.length; c++) {
+    const vide = c === entetes.length || entetes[c] === null || String(entetes[c]).trim() === '';
+    if (!vide && debut < 0) debut = c;
+    if (vide && debut >= 0) { res.push([debut, c - 1]); debut = -1; }
+  }
+  return res;
+}
+/* Ligne d'en-têtes cherchée dans les 10 premières lignes */
+function trouverLigneEntetes(lignes, colonnes) {
+  let meilleure = -1, score = 0;
+  for (let r = 0; r < Math.min(10, lignes.length); r++) {
+    const s = compterCorrespondances(lignes[r], 0, lignes[r].length - 1, colonnes);
+    if (s > score) { score = s; meilleure = r; }
+  }
+  return score >= 2 ? meilleure : -1;
+}
+function ligneVide(ligne, debut, fin) {
+  for (let c = debut; c <= fin; c++) { const v = ligne[c]; if (v !== null && v !== undefined && String(v).trim() !== '') return false; }
+  return true;
+}
+function ligneTotal(ligne, debut, fin) {
+  for (let c = debut; c <= fin; c++) { const v = ligne[c]; if (typeof v === 'string' && normaliser(v).startsWith('total')) return true; }
+  return false;
+}
+
+/* Lecture de libellés « étiquette → valeur à droite » (onglets Accueil et Tableau de bord) */
+function lireLibelles(lignes, definitions) {
+  const res = Object.create(null);
+  const voulus = definitions.map((d) => ({ d, n: normaliser(d.libelle) }));
+  for (let r = 0; r < Math.min(lignes.length, 300); r++) {
+    const L = lignes[r];
+    for (let c = 0; c < L.length; c++) {
+      if (typeof L[c] !== 'string') continue;
+      const n = normaliser(L[c]);
+      if (!n) continue;
+      for (const { d, n: voulu } of voulus) {
+        if (res[d.cle] !== undefined || !n.startsWith(voulu)) continue;
+        for (let k = c + 1; k < L.length; k++) {
+          if (L[k] !== null && L[k] !== undefined && String(L[k]).trim() !== '') { res[d.cle] = L[k]; break; }
+        }
+      }
+    }
+  }
+  return res;
+}
+
+/* Décodage d'un CSV : UTF-8, sinon Windows-1252 */
+function decoderTexte(octets) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(octets).replace(/^﻿/, ''); }
+  catch (e) { return new TextDecoder('windows-1252').decode(octets); }
+}
+function detecterSeparateur(texteCsv) {
+  const premiere = texteCsv.split(/\r?\n/).slice(0, 5).join('\n');
+  const pv = (premiere.match(/;/g) || []).length;
+  const v = (premiere.match(/,/g) || []).length;
+  return pv >= v ? ';' : ',';
+}
+
+/* Lecture complète d'un classeur → données validées (ou ErreurUtilisateur) */
+function analyserClasseur(octets, nomFichier) {
+  if (typeof XLSX === 'undefined') {
+    throw new ErreurUtilisateur('Le module de lecture Excel n’a pas pu être chargé. Vérifiez la connexion Internet, puis réessayez.');
+  }
+  const ext = verifierFichier(nomFichier, octets.length);
+  verifierSignature(octets, ext);
+  let wb;
+  try {
+    if (ext === '.csv') {
+      const t = decoderTexte(octets);
+      wb = XLSX.read(t, { type: 'string', FS: detecterSeparateur(t), raw: true, sheetRows: LIMITES.lignesMax + 11 });
+    } else {
+      wb = XLSX.read(octets, { type: 'array', cellFormula: true, cellHTML: false, cellNF: false, cellStyles: false, cellDates: false, bookVBA: false, sheetRows: LIMITES.lignesMax + 11 });
+    }
+  } catch (e) {
+    if (e instanceof ErreurUtilisateur) throw e;
+    throw new ErreurUtilisateur('Le fichier est illisible : ce n’est pas un classeur Excel valide, ou il est endommagé.');
+  }
+  if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) throw new ErreurUtilisateur('Le fichier ne contient aucun onglet lisible.');
+
+  const bilan = { cellulesErreur: 0, formulesSansValeur: 0, colonnesIgnorees: [], lignesIgnorees: 0, doublons: 0, hypotheses: [] };
+
+  /* --- Onglet des factures --- */
+  let nomOnglet = ext === '.csv' ? wb.SheetNames[0] : trouverOnglet(wb, FORMAT_ATTENDU.factures.synonymesOnglet);
+  if (!nomOnglet) {
+    for (const n of wb.SheetNames) {
+      const l = lireFeuille(wb.Sheets[n], { cellulesErreur: 0, formulesSansValeur: 0 });
+      if (trouverLigneEntetes(l, COLONNES_FACTURES) >= 0) { nomOnglet = n; break; }
+    }
+  }
+  if (!nomOnglet) throw new ErreurUtilisateur(`L’onglet « ${FORMAT_ATTENDU.factures.onglet} » est introuvable dans le fichier.`, { onglet: FORMAT_ATTENDU.factures.onglet });
+  const lignes = lireFeuille(wb.Sheets[nomOnglet], bilan);
+  const hdr = trouverLigneEntetes(lignes, COLONNES_FACTURES);
+  if (hdr < 0) throw new ErreurUtilisateur(`Les en-têtes des factures sont introuvables dans les 10 premières lignes de l’onglet « ${nomOnglet} ».`, { onglet: nomOnglet });
+  const entetes = lignes[hdr];
+  const segs = segments(entetes);
+  let segF = null, meilleur = -1;
+  for (const s of segs) {
+    const sc = compterCorrespondances(entetes, s[0], s[1], COLONNES_FACTURES);
+    if (sc > meilleur) { meilleur = sc; segF = s; }
+  }
+  const idxF = associerColonnes(entetes, segF[0], segF[1], COLONNES_FACTURES, bilan);
+  for (const col of COLONNES_FACTURES) {
+    if (col.obligatoire && idxF[col.cle] === undefined) {
+      throw new ErreurUtilisateur(`La colonne « ${col.nom} » est introuvable dans l’onglet « ${nomOnglet} ».`, { onglet: nomOnglet, colonne: col.nom });
+    }
+  }
+
+  /* --- Référentiel clients (même onglet à droite, ou onglet Clients) --- */
+  const referentiel = new Map();
+  let segR = null;
+  for (const s of segs) {
+    if (s === segF) continue;
+    for (let c = s[0]; c <= s[1]; c++) if (COLONNES_CLIENTS.find((x) => x.cle === 'ville').formes.has(normaliser(entetes[c]))) segR = s;
+  }
+  let lignesR = lignes, hdrR = hdr, debR = segR ? segR[0] : 0, finR = segR ? segR[1] : 0, ongletR = nomOnglet;
+  if (!segR) {
+    const autre = trouverOnglet(wb, FORMAT_ATTENDU.clients.synonymesOnglet);
+    if (autre) {
+      lignesR = lireFeuille(wb.Sheets[autre], { cellulesErreur: 0, formulesSansValeur: 0 });
+      hdrR = trouverLigneEntetes(lignesR, COLONNES_CLIENTS);
+      if (hdrR >= 0) { debR = 0; finR = lignesR[hdrR].length - 1; segR = [debR, finR]; ongletR = autre; }
+    }
+  }
+  if (segR) {
+    const idxR = associerColonnes(lignesR[hdrR], debR, finR, COLONNES_CLIENTS, bilan);
+    if (idxR.client !== undefined) {
+      for (let r = hdrR + 1; r < lignesR.length; r++) {
+        const L = lignesR[r];
+        const nom = texte(L[idxR.client]);
+        if (!nom || normaliser(nom).startsWith('total')) continue;
+        const cle = normaliser(nom);
+        if (referentiel.has(cle)) continue;
+        referentiel.set(cle, {
+          code: idxR.code !== undefined ? texte(L[idxR.code]) : '',
+          client: nom,
+          bu: idxR.bu !== undefined ? texte(L[idxR.bu]) : '',
+          ville: idxR.ville !== undefined ? texte(L[idxR.ville]) : '',
+          conditions: idxR.conditions !== undefined ? lireNombre(L[idxR.conditions]) : null
+        });
+      }
+    }
+  } else {
+    bilan.hypotheses.push('Référentiel clients absent : les villes ne sont pas connues, la carte reste vide.');
+  }
+  if (idxF.bu === undefined && referentiel.size === 0) {
+    throw new ErreurUtilisateur(`La colonne « BU » est introuvable dans l’onglet « ${nomOnglet} » (et aucun référentiel clients ne permet de la retrouver).`, { onglet: nomOnglet, colonne: 'BU' });
+  }
+  if (idxF.echeance === undefined && idxF.conditions === undefined && referentiel.size === 0) {
+    throw new ErreurUtilisateur(`La colonne « Date d'échéance » est introuvable dans l’onglet « ${nomOnglet} ».`, { onglet: nomOnglet, colonne: "Date d'échéance" });
+  }
+
+  /* --- Paramètres (onglet Accueil) et seuils (onglet Tableau de bord) --- */
+  let params = Object.create(null);
+  const ongletAccueil = trouverOnglet(wb, [FORMAT_ATTENDU.parametres.onglet, 'Paramètres', 'Parametres']);
+  if (ongletAccueil) params = lireLibelles(lireFeuille(wb.Sheets[ongletAccueil], { cellulesErreur: 0, formulesSansValeur: 0 }), FORMAT_ATTENDU.parametres.libelles);
+  let seuilsLus = Object.create(null);
+  const ongletTdb = trouverOnglet(wb, [FORMAT_ATTENDU.seuils.onglet, 'Paramètres', 'Benchmarks']);
+  if (ongletTdb) seuilsLus = lireLibelles(lireFeuille(wb.Sheets[ongletTdb], { cellulesErreur: 0, formulesSansValeur: 0 }), FORMAT_ATTENDU.seuils.libelles);
+  const seuils = Object.create(null);
+  let seuilsParDefaut = 0;
+  for (const d of FORMAT_ATTENDU.seuils.libelles) {
+    const v = lireNombre(seuilsLus[d.cle]);
+    if (v === null) { seuils[d.cle] = d.defaut; seuilsParDefaut++; } else seuils[d.cle] = v;
+  }
+  if (seuilsParDefaut > 0) bilan.hypotheses.push(`${seuilsParDefaut} seuil(s) absent(s) de l’onglet « Tableau de bord » : valeurs par défaut du fichier de référence utilisées.`);
+
+  /* --- Lignes de factures --- */
+  const factures = [];
+  const vus = new Map();
+  const val = (L, cle) => (idxF[cle] === undefined ? null : L[idxF[cle]]);
+  for (let r = hdr + 1; r < lignes.length; r++) {
+    const L = lignes[r];
+    if (ligneVide(L, segF[0], segF[1]) || ligneTotal(L, segF[0], segF[1])) continue;
+    const client = texte(val(L, 'client'));
+    const montant = lireNombre(val(L, 'montant'));
+    const dF = lireDate(val(L, 'dateFacture'));
+    if (!client && montant === null) continue;
+    if (!client || montant === null || dF === null) { bilan.lignesIgnorees++; continue; }
+    const ref = referentiel.get(normaliser(client)) || null;
+    let bu = texte(val(L, 'bu'));
+    if (!bu || normaliser(bu) === 'client inconnu') bu = ref && ref.bu ? ref.bu : 'Non affectée';
+    let conditions = lireNombre(val(L, 'conditions'));
+    if (conditions === null && ref) conditions = ref.conditions;
+    let ech = lireDate(val(L, 'echeance'));
+    if (ech === null && conditions !== null) ech = dF + Math.round(conditions);
+    if (ech === null) { bilan.lignesIgnorees++; continue; }
+    const encaisse = lireNombre(val(L, 'encaisse')) || 0;
+    let numero = texte(val(L, 'numero'));
+    let cle = numero || ('ligne-' + (r + 1));
+    const nb = (vus.get(cle) || 0) + 1;
+    vus.set(cle, nb);
+    if (nb > 1) { bilan.doublons++; cle = cle + '#' + nb; }
+    factures.push({
+      cle, numero: numero || '—', client, bu,
+      ville: ref ? ref.ville : '',
+      conditions: conditions === null ? null : conditions,
+      dJ: dF, echJ: ech, montant, encaisse,
+      statut: texte(val(L, 'statut'))
+    });
+  }
+  if (factures.length === 0) {
+    if (bilan.formulesSansValeur > 0) throw new ErreurUtilisateur('Ouvrez le fichier dans Excel et enregistrez-le pour calculer les formules.', { onglet: nomOnglet });
+    throw new ErreurUtilisateur(`Aucune facture exploitable dans l’onglet « ${nomOnglet} ».`, { onglet: nomOnglet });
+  }
+
+  /* --- Période d'analyse --- */
+  let cloture = lireDate(params.cloture);
+  let debut = lireDate(params.debut);
+  let nbJours = lireNombre(params.nbJours);
+  if (cloture === null) {
+    const maxD = Math.max(...factures.map((f) => f.dJ));
+    const d = new Date(maxD * MS_JOUR);
+    cloture = Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0) / MS_JOUR);
+    bilan.hypotheses.push('Date de clôture absente de l’onglet « Accueil » : fin du mois de la dernière facture retenue.');
+  }
+  if (debut === null) {
+    const d = new Date(cloture * MS_JOUR);
+    debut = Math.floor(Date.UTC(d.getUTCFullYear() - 1, d.getUTCMonth(), d.getUTCDate() + 1) / MS_JOUR);
+    bilan.hypotheses.push('Début de période absent : 12 mois glissants avant la clôture.');
+  }
+  if (!nbJours || nbJours <= 0) nbJours = cloture - debut + 1;
+
+  /* --- Champs calculés par l'application (identiques aux formules du fichier) --- */
+  for (const f of factures) {
+    f.solde = f.montant - f.encaisse;
+    f.etat = f.solde <= 0 ? 'Soldée' : (f.echJ < cloture ? 'Échue' : 'Non échue');
+    f.retard = f.etat === 'Échue' ? cloture - f.echJ : 0;
+    f.tranche = f.solde <= 0 ? 'Soldée' : (f.retard === 0 ? 'Non échue' : f.retard <= 30 ? '1-30 j' : f.retard <= 60 ? '31-60 j' : f.retard <= 90 ? '61-90 j' : 'Plus de 90 j');
+  }
+
+  const entreprise = texte(params.entreprise) || ENTREPRISE_DEFAUT;
+  const ordreBU = [];
+  for (const c of referentiel.values()) if (c.bu && !ordreBU.includes(c.bu)) ordreBU.push(c.bu);
+  for (const f of factures) if (!ordreBU.includes(f.bu)) ordreBU.push(f.bu);
+  const bus = ordreBU.filter((b) => factures.some((f) => f.bu === b));
+
+  if (bilan.formulesSansValeur > 0) bilan.hypotheses.push('Ouvrez le fichier dans Excel et enregistrez-le pour calculer les formules (' + bilan.formulesSansValeur + ' formule(s) sans valeur : valeurs recalculées par l’application quand c’est possible).');
+
+  return {
+    entreprise, onglet: nomOnglet, ongletReferentiel: segR ? ongletR : null,
+    periode: { cloture, debut, nbJours },
+    seuils, factures, referentiel, bus, bilan
+  };
+}
+
+/* Empreinte SHA-256 des données lues (évite de redessiner sans changement) */
+async function empreinte(texteSource) {
+  const octets = new TextEncoder().encode(texteSource);
+  if (window.crypto && crypto.subtle) {
+    const h = await crypto.subtle.digest('SHA-256', octets);
+    return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 2166136261;
+  for (const b of octets) { h ^= b; h = Math.imul(h, 16777619) >>> 0; }
+  return 'fnv' + h.toString(16);
+}
+function signatureFacture(f) {
+  return [f.numero, f.client, f.bu, f.ville, f.dJ, f.echJ, f.montant, f.encaisse, f.statut].join('|');
+}
+function signatureDonnees(d) {
+  return JSON.stringify({
+    e: d.entreprise, p: d.periode, s: d.seuils,
+    f: d.factures.map(signatureFacture),
+    r: Array.from(d.referentiel.values()).map((c) => [c.client, c.bu, c.ville, c.conditions].join('|'))
+  });
+}
+function comparerDonnees(ancien, nouveau) {
+  const avant = new Map(ancien.factures.map((f) => [f.cle, signatureFacture(f)]));
+  let ajoutees = 0, modifiees = 0;
+  for (const f of nouveau.factures) {
+    if (!avant.has(f.cle)) ajoutees++;
+    else if (avant.get(f.cle) !== signatureFacture(f)) modifiees++;
+    avant.delete(f.cle);
+  }
+  return { ajoutees, modifiees, supprimees: avant.size };
+}
+
+/* =====================================================================
+   4. CALCULS (une fonction par indicateur, simple à vérifier)
+   ===================================================================== */
+
+function filtrerPerimetre(factures, perimetre) {
+  return perimetre === 'global' ? factures : factures.filter((f) => f.bu === perimetre);
+}
+/* Chiffre d'affaires TTC de la période */
+function calculerCA(factures, p) {
+  let s = 0;
+  for (const f of factures) if (f.dJ >= p.debut && f.dJ <= p.cloture) s += f.montant;
+  return s;
+}
+/* Encours clients = somme des soldes restant dus */
+function calculerEncours(factures) { let s = 0; for (const f of factures) s += f.solde; return s; }
+/* Encours non échu */
+function calculerEncoursNonEchu(factures) { let s = 0; for (const f of factures) if (f.etat === 'Non échue') s += f.solde; return s; }
+/* Encours échu */
+function calculerEncoursEchu(factures) { let s = 0; for (const f of factures) if (f.etat === 'Échue') s += f.solde; return s; }
+/* Créances de plus de 90 jours (montant) */
+function calculerPlus90(factures) { let s = 0; for (const f of factures) if (f.tranche === 'Plus de 90 j') s += f.solde; return s; }
+/* DSO = encours ÷ CA × nombre de jours */
+function calculerDSO(encours, ca, nbJours) { return ca ? encours / ca * nbJours : 0; }
+/* Best Possible DSO = encours non échu ÷ CA × nombre de jours */
+function calculerBestPossibleDSO(nonEchu, ca, nbJours) { return ca ? nonEchu / ca * nbJours : 0; }
+/* Retard moyen pondéré (ADD) = DSO − Best Possible DSO */
+function calculerRetardMoyen(dso, bpdso) { return dso - bpdso; }
+/* Taux de recouvrement = encaissé ÷ facturé, sur les factures échues */
+function calculerTauxRecouvrement(factures, p) {
+  let e = 0, m = 0;
+  for (const f of factures) if (f.echJ < p.cloture) { e += f.encaisse; m += f.montant; }
+  return { taux: m ? e / m : 0, encaisse: e, facture: m };
+}
+/* Part des créances de plus de 90 jours */
+function calculerPart90(plus90, encours) { return encours ? plus90 / encours : 0; }
+/* Trésorerie immobilisée au-delà de la cible */
+function calculerTresorerieLiberable(encours, ca, cible, nbJours) { return Math.max(0, encours - cible / nbJours * ca); }
+
+function calculerIndicateurs(factures, d) {
+  const p = d.periode, s = d.seuils;
+  const ca = calculerCA(factures, p);
+  const encours = calculerEncours(factures);
+  const nonEchu = calculerEncoursNonEchu(factures);
+  const echu = calculerEncoursEchu(factures);
+  const plus90 = calculerPlus90(factures);
+  const dso = calculerDSO(encours, ca, p.nbJours);
+  const bpdso = calculerBestPossibleDSO(nonEchu, ca, p.nbJours);
+  const rec = calculerTauxRecouvrement(factures, p);
+  return {
+    nbFactures: factures.length, ca, encours, nonEchu, echu, plus90,
+    dso, bpdso, add: calculerRetardMoyen(dso, bpdso),
+    tauxRec: rec.taux, recEncaisse: rec.encaisse, recFacture: rec.facture,
+    part90: calculerPart90(plus90, encours),
+    immobilise: calculerTresorerieLiberable(encours, ca, s.dsoCible, p.nbJours)
+  };
+}
+/* Statuts selon les seuils du fichier */
+function statutDSO(v, s) { return v <= s.dsoCible ? 'vert' : v <= s.dsoRouge ? 'orange' : 'rouge'; }
+function statutADD(v, s) { return v <= s.addVert ? 'vert' : v <= s.addRouge ? 'orange' : 'rouge'; }
+function statutRecouvrement(v, s) { return v >= s.trVert ? 'vert' : v >= s.trRouge ? 'orange' : 'rouge'; }
+function statutPart90(v, s) { return v <= s.p90Vert ? 'vert' : v <= s.p90Rouge ? 'orange' : 'rouge'; }
+function statutImpact(v, s) { return v < s.impOrange ? 'vert' : v < s.impRouge ? 'orange' : 'rouge'; }
+
+/* Indicateurs par client : DSO, indice d'impact, trésorerie libérable */
+function calculerClients(d) {
+  const p = d.periode, s = d.seuils;
+  const encoursTotal = calculerEncours(d.factures);
+  const groupes = new Map();
+  for (const f of d.factures) {
+    const k = normaliser(f.client);
+    if (!groupes.has(k)) groupes.set(k, []);
+    groupes.get(k).push(f);
+  }
+  const res = [];
+  for (const [k, fs] of groupes) {
+    const ref = d.referentiel.get(k);
+    const ca = calculerCA(fs, p);
+    const encours = calculerEncours(fs);
+    const dso = calculerDSO(encours, ca, p.nbJours);
+    const part = encoursTotal ? encours / encoursTotal : 0;
+    const indice = s.dsoCible ? part * dso / s.dsoCible * 100 : 0;
+    res.push({
+      cle: k, client: fs[0].client, bu: fs[0].bu, ville: ref ? ref.ville : fs[0].ville,
+      conditions: ref && ref.conditions !== null ? ref.conditions : fs[0].conditions,
+      ca, encours, echu: calculerEncoursEchu(fs), plus90: calculerPlus90(fs), dso,
+      ecart: dso - s.dsoCible, part, indice,
+      liberable: calculerTresorerieLiberable(encours, ca, s.dsoCible, p.nbJours),
+      statutDso: statutDSO(dso, s), statutImpact: statutImpact(indice, s), factures: fs
+    });
+  }
+  res.sort((a, b) => b.indice - a.indice);
+  res.forEach((c, i) => { c.rang = i + 1; });
+  return res;
+}
+/* Balance âgée : encours par tranche */
+function calculerBalanceAgee(factures) {
+  const m = new Map(TRANCHES.map((t) => [t, 0]));
+  for (const f of factures) if (m.has(f.tranche)) m.set(f.tranche, m.get(f.tranche) + f.solde);
+  return m;
+}
+/* Répartition du DSO par tranche (jours de DSO portés par chaque tranche ; la somme = DSO hors soldes négatifs) */
+function calculerDispatchDSO(factures, d) {
+  const ca = calculerCA(factures, d.periode);
+  const b = calculerBalanceAgee(factures);
+  return TRANCHES.map((t) => (ca ? b.get(t) / ca * d.periode.nbJours : 0));
+}
+/* Construction du DSO par mois de facturation : DSO cumulé des factures émises jusqu'à chaque mois */
+function moisDe(j) { const d = new Date(j * MS_JOUR); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }
+function calculerConstructionDSO(factures, d, moisListe) {
+  const ca = calculerCA(factures, d.periode);
+  const parMois = new Map();
+  for (const f of factures) { const m = moisDe(f.dJ); parMois.set(m, (parMois.get(m) || 0) + f.solde); }
+  let cumul = 0;
+  const avant = Array.from(parMois.keys()).filter((m) => m < moisListe[0]).reduce((a, m) => a + parMois.get(m), 0);
+  cumul = avant;
+  return moisListe.map((m) => { cumul += parMois.get(m) || 0; return ca ? cumul / ca * d.periode.nbJours : 0; });
+}
+function listeMois(d) {
+  const a = moisDe(d.periode.debut), b = moisDe(d.periode.cloture);
+  const res = [];
+  for (let m = a; m <= b; m++) res.push(m);
+  return res;
+}
+/* Échéancier : encaissements attendus par mois d'échéance (non échu) + montant déjà en retard */
+function calculerEcheancier(factures) {
+  let retard = 0;
+  const parMois = new Map();
+  for (const f of factures) {
+    if (f.solde <= 0) continue;
+    if (f.etat === 'Échue') retard += f.solde;
+    else { const m = moisDe(f.echJ); parMois.set(m, (parMois.get(m) || 0) + f.solde); }
+  }
+  const mois = Array.from(parMois.keys()).sort((x, y) => x - y);
+  return { retard, mois, montants: mois.map((m) => parMois.get(m)) };
+}
+/* CA par ville (carte) */
+function calculerCAParVille(factures, d) {
+  const m = new Map();
+  for (const f of factures) {
+    if (f.dJ < d.periode.debut || f.dJ > d.periode.cloture) continue;
+    const v = f.ville || '';
+    if (!v) continue;
+    const k = normaliser(v);
+    if (!m.has(k)) m.set(k, { ville: v, ca: 0, clients: new Set() });
+    const e = m.get(k); e.ca += f.montant; e.clients.add(f.client);
+  }
+  return Array.from(m.entries()).map(([k, e]) => ({ cle: k, ville: e.ville, ca: e.ca, nbClients: e.clients.size, coord: VILLES.get(k) || null }));
+}
+/* Recommandations chiffrées (mêmes règles que le fichier Excel) */
+function calculerRecommandations(d, clients, ind) {
+  const s = d.seuils, p = d.periode;
+  const top3 = clients.slice(0, 3);
+  const r1 = top3.reduce((a, c) => a + c.liberable, 0);
+  const r2 = ind.plus90 * s.hypRecup;
+  const ca90 = clients.filter((c) => c.conditions !== null && c.conditions >= 90).reduce((a, c) => a + c.ca, 0);
+  const r3 = ca90 * 30 / p.nbJours;
+  const r3j = ind.ca ? ca90 * 30 / ind.ca : 0;
+  return [
+    { titre: 'Plan de recouvrement ciblé', montant: r1, texte: `Relances J+5, J+15, J+30 et rendez-vous de la direction avec ${top3.map((c) => c.client).join(', ')} : ramener leur DSO à ${formaterEntier(s.dsoCible)} jours libérerait ce montant.` },
+    { titre: 'Traitement des créances > 90 j', montant: r2, texte: `Mise en demeure, échéancier signé, injonction de payer si besoin : récupérer ${formaterEntier(s.hypRecup * 100)} % des créances de plus de 90 jours en 60 jours apporterait ce montant.` },
+    { titre: 'Révision des conditions de paiement', montant: r3, texte: `Passer les clients à 90 jours à 60 jours (loi 69-21) réduirait le DSO d’environ ${formaterEntier(r3j)} jours et libérerait près de ce montant.` }
+  ];
+}
+/* Points d'attention : règles simples écrites dans le code (aucune IA, aucun appel réseau) */
+function genererPointsAttention(d, ind, clientsPerimetre, perimetre) {
+  const s = d.seuils;
+  const nom = perimetre === 'global' ? 'L’entreprise' : `La BU « ${perimetre} »`;
+  const candidats = [];
+  const ecart = ind.dso - s.dsoCible;
+  candidats.push({
+    niveau: statutDSO(ind.dso, s),
+    texte: ecart > 0
+      ? `${nom} affiche un DSO de ${formaterDecimal(ind.dso, 1)} jours, soit ${formaterDecimal(ecart, 1)} jours au-dessus de la cible de ${formaterEntier(s.dsoCible)} jours : ${formaterKMAD(ind.immobilise)} de trésorerie immobilisée.`
+      : `${nom} tient son DSO à ${formaterDecimal(ind.dso, 1)} jours, sous la cible de ${formaterEntier(s.dsoCible)} jours.`
+  });
+  candidats.push({
+    niveau: statutADD(ind.add, s),
+    texte: ind.add > ind.bpdso * 0.5
+      ? `Les retards de paiement pèsent ${formaterDecimal(ind.add, 1)} jours de DSO, contre ${formaterDecimal(ind.bpdso, 1)} jours incompressibles : la cause principale est le retard des clients.`
+      : `Les retards ne pèsent que ${formaterDecimal(ind.add, 1)} jours de DSO : l’écart vient surtout des conditions de paiement accordées (${formaterDecimal(ind.bpdso, 1)} jours incompressibles).`
+  });
+  candidats.push({
+    niveau: statutPart90(ind.part90, s),
+    texte: `Les créances de plus de 90 jours représentent ${formaterDecimal(ind.part90 * 100, 1)} % de l’encours, soit ${formaterKMAD(ind.plus90)} à sécuriser (provision possible).`
+  });
+  candidats.push({
+    niveau: statutRecouvrement(ind.tauxRec, s),
+    texte: `Le taux de recouvrement des factures échues est de ${formaterDecimal(ind.tauxRec * 100, 1)} % (seuil vert ${formaterEntier(s.trVert * 100)} %) : ${formaterKMAD(ind.recFacture - ind.recEncaisse)} échus restent à encaisser.`
+  });
+  const top = clientsPerimetre[0];
+  if (top) {
+    candidats.push({
+      niveau: top.statutImpact,
+      texte: `Client prioritaire : « ${top.client} » (indice d’impact ${formaterDecimal(top.indice, 1)}, DSO ${formaterEntier(top.dso)} jours, encours ${formaterKMAD(top.encours)}).`
+    });
+  }
+  const poids = { rouge: 3, orange: 2, vert: 1 };
+  return candidats.map((c, i) => ({ ...c, i })).sort((a, b) => (poids[b.niveau] - poids[a.niveau]) || (a.i - b.i)).slice(0, 3);
+}
+
+/* =====================================================================
+   5. AFFICHAGE
+   ===================================================================== */
+
+/* Formats à la française : espace pour les milliers, virgule pour les décimales */
+const NF0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const NF1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function formaterEntier(v) { return NF0.format(Math.round(v)); }
+function formaterDecimal(v, n) { return n === 1 ? NF1.format(v) : NF0.format(v); }
+function formaterKMAD(v) { return NF0.format(Math.round(v / 1000)) + ' KMAD'; }
+function formaterJours(v) { return NF1.format(v) + ' j'; }
+function formaterPct(v) { return NF1.format(v * 100) + ' %'; }
+function formaterDate(j) {
+  const d = new Date(j * MS_JOUR);
+  return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+}
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function libelleMois(m) { return MOIS_COURTS[m % 12] + ' ' + String(Math.floor(m / 12)).slice(2); }
+function heureFr(date) { return String(date.getHours()).padStart(2, '0') + ' h ' + String(date.getMinutes()).padStart(2, '0'); }
+
+const NIVEAUX = Object.freeze({
+  vert: { mot: 'Bon', icone: 'ok' },
+  orange: { mot: 'À surveiller', icone: 'alerte' },
+  rouge: { mot: 'Critique', icone: 'critique' },
+  neutre: { mot: 'Information', icone: 'info' }
+});
+function pastilleStatut(niveau, mot) {
+  const n = NIVEAUX[niveau] || NIVEAUX.neutre;
+  return el('span', { class: 'statut statut-' + niveau }, icone(n.icone), mot || n.mot);
+}
+const reduireAnimations = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* Chiffres qui montent (désactivé si « réduire les animations ») */
+function animerNombre(noeud, cible, formateur) {
+  const depart = typeof noeud._valeur === 'number' ? noeud._valeur : 0;
+  noeud._valeur = cible;
+  if (noeud._anim) cancelAnimationFrame(noeud._anim);
+  if (reduireAnimations.matches || depart === cible) { noeud.textContent = formateur(cible); return; }
+  const t0 = performance.now(), duree = 900;
+  const pas = (t) => {
+    const k = Math.min(1, (t - t0) / duree);
+    const e = 1 - Math.pow(1 - k, 3);
+    noeud.textContent = formateur(depart + (cible - depart) * e);
+    if (k < 1) noeud._anim = requestAnimationFrame(pas); else { noeud._anim = 0; noeud.textContent = formateur(cible); }
+  };
+  noeud._anim = requestAnimationFrame(pas);
+}
+
+/* Infobulle de formule, accessible au clavier */
+let compteurBulle = 0;
+function infobulle(texteFormule, libelle) {
+  const id = 'bulle-' + (++compteurBulle);
+  return el('span', { class: 'info' },
+    el('button', { type: 'button', class: 'info-bouton', 'aria-describedby': id, 'aria-label': 'Formule : ' + libelle }, icone('info', 'petite')),
+    el('span', { class: 'info-bulle', role: 'tooltip', id, text: texteFormule }));
+}
+
+/* Mini-jauge SVG d'une carte KPI (demi-cercle avec zones de seuils) */
+function pointArc(cx, cy, r, f) { const a = Math.PI * (1 - f); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; }
+function cheminArc(f0, f1) {
+  const cx = 100, cy = 92, r = 80;
+  const [x0, y0] = pointArc(cx, cy, r, f0), [x1, y1] = pointArc(cx, cy, r, f1);
+  return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+const COULEUR_NIVEAU = { vert: COULEURS.vert, orange: COULEURS.orange, rouge: COULEURS.rouge, neutre: COULEURS.accent };
+function dessinerMiniJauge(conteneur, valeur, max, zones, niveau) {
+  vider(conteneur);
+  const s = svg('svg', { viewBox: '0 0 200 100', class: 'mini-jauge', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'xMidYMid meet' });
+  s.append(svg('path', { d: cheminArc(0, 1), class: 'fond-arc' }));
+  for (const [a, b, n] of zones) {
+    const f0 = Math.max(0, Math.min(1, a / max)), f1 = Math.max(0, Math.min(1, b / max));
+    if (f1 > f0) s.append(svg('path', { d: cheminArc(f0, f1), class: 'zone', stroke: COULEUR_NIVEAU[n], transform: 'translate(0,-12) scale(1)' }));
+  }
+  const f = Math.max(0.001, Math.min(1, valeur / max));
+  const coul = COULEUR_NIVEAU[niveau] || COULEURS.accent;
+  s.append(svg('path', { d: cheminArc(0, f), class: 'arc-valeur', stroke: coul, color: coul }));
+  const [bx, by] = pointArc(100, 92, 80, f);
+  s.append(svg('circle', { cx: bx.toFixed(2), cy: by.toFixed(2), r: 7, fill: '#fff', class: 'bout', color: coul }));
+  conteneur.append(s);
+}
+
+/* Carte KPI générique */
+function creerCarteKPI(def) {
+  const nombre = el('span', { class: 'valeur-nombre chiffre', text: '—' });
+  const unite = el('span', { class: 'valeur-unite', text: def.unite });
+  const zoneStatut = el('span');
+  const sous = el('span', { class: 'legende chiffre' });
+  const jauge = el('div');
+  const racine = el('article', { class: 'carte-kpi verre', 'data-kpi': def.cle, 'aria-label': def.titre },
+    el('div', { class: 'carte-kpi-haut' }, el('h3', { class: 'carte-kpi-titre', text: def.titre }), infobulle(def.formule, def.titre)),
+    el('div', { class: 'valeur-kpi' }, nombre, unite),
+    jauge,
+    el('div', { class: 'carte-kpi-bas' }, zoneStatut, sous));
+  return {
+    racine, def,
+    maj(ind, d) {
+      const r = def.lire(ind, d.seuils, d);
+      animerNombre(nombre, r.valeur, r.formateur);
+      remplacer(zoneStatut, pastilleStatut(r.niveau, r.mot));
+      sous.textContent = r.sous;
+      dessinerMiniJauge(jauge, r.jauge.valeur, r.jauge.max, r.jauge.zones, r.niveau);
+      const precedent = racine.dataset.valeur;
+      const actuel = r.formateur(r.valeur);
+      racine.dataset.valeur = actuel;
+      return precedent !== undefined && precedent !== actuel;
+    }
+  };
+}
+const fmt1 = (v) => NF1.format(v);
+const fmtK = (v) => NF0.format(Math.round(v / 1000));
+const DEFS_KPI_SYNTHESE = [
+  {
+    cle: 'dso', titre: 'DSO', unite: 'jours',
+    formule: 'Encours clients ÷ chiffre d’affaires TTC de la période × nombre de jours de la période.',
+    lire: (i, s) => ({ valeur: i.dso, formateur: fmt1, niveau: statutDSO(i.dso, s), sous: `Cible ${formaterEntier(s.dsoCible)} j · écart ${i.dso - s.dsoCible >= 0 ? '+' : ''}${formaterDecimal(i.dso - s.dsoCible, 1)} j`,
+      jauge: { valeur: i.dso, max: Math.max(s.dsoRouge * 1.5, i.dso * 1.08), zones: [[0, s.dsoCible, 'vert'], [s.dsoCible, s.dsoRouge, 'orange'], [s.dsoRouge, 1e9, 'rouge']] } })
+  },
+  {
+    cle: 'add', titre: 'Retard moyen', unite: 'jours',
+    formule: 'Retard moyen pondéré (ADD) = DSO − Best Possible DSO, où Best Possible DSO = encours non échu ÷ CA × nombre de jours.',
+    lire: (i, s) => ({ valeur: i.add, formateur: fmt1, niveau: statutADD(i.add, s), sous: `Best Possible DSO ${formaterDecimal(i.bpdso, 1)} j`,
+      jauge: { valeur: i.add, max: Math.max(s.addRouge * 2, i.add * 1.08), zones: [[0, s.addVert, 'vert'], [s.addVert, s.addRouge, 'orange'], [s.addRouge, 1e9, 'rouge']] } })
+  },
+  {
+    cle: 'p90', titre: 'Créances > 90 j', unite: '% de l’encours',
+    formule: 'Solde des factures en retard de plus de 90 jours ÷ encours clients total.',
+    lire: (i, s) => ({ valeur: i.part90 * 100, formateur: fmt1, niveau: statutPart90(i.part90, s), sous: formaterKMAD(i.plus90),
+      jauge: { valeur: i.part90, max: Math.max(s.p90Rouge * 2, i.part90 * 1.08), zones: [[0, s.p90Vert, 'vert'], [s.p90Vert, s.p90Rouge, 'orange'], [s.p90Rouge, 1e9, 'rouge']] } })
+  },
+  {
+    cle: 'encours', titre: 'Encours clients', unite: 'KMAD',
+    formule: 'Somme des soldes restant dus (montant TTC − montant encaissé) à la date de clôture. La jauge montre la part échue.',
+    lire: (i) => ({ valeur: i.encours, formateur: fmtK, niveau: 'neutre', mot: `Échu ${formaterDecimal(i.encours ? i.echu / i.encours * 100 : 0, 1)} %`, sous: `Non échu ${formaterKMAD(i.nonEchu)}`,
+      jauge: { valeur: i.encours ? i.echu / i.encours : 0, max: 1, zones: [] } })
+  }
+];
+const DEFS_KPI_TRESORERIE = [
+  {
+    cle: 'immobilise', titre: 'Trésorerie immobilisée', unite: 'KMAD',
+    formule: 'MAX(0 ; encours − DSO cible ÷ nombre de jours × CA) : trésorerie bloquée au-delà de la cible de DSO.',
+    lire: (i, s) => ({ valeur: i.immobilise, formateur: fmtK, niveau: i.immobilise > 0 ? statutDSO(i.dso, s) : 'vert', mot: i.immobilise > 0 ? undefined : 'Cible tenue', sous: `${formaterDecimal(i.encours ? i.immobilise / i.encours * 100 : 0, 1)} % de l’encours`,
+      jauge: { valeur: i.encours ? i.immobilise / i.encours : 0, max: 1, zones: [] } })
+  },
+  {
+    cle: 'echu', titre: 'Encours échu', unite: 'KMAD',
+    formule: 'Somme des soldes dont l’échéance est dépassée à la date de clôture.',
+    lire: (i) => ({ valeur: i.echu, formateur: fmtK, niveau: 'neutre', mot: `${formaterDecimal(i.encours ? i.echu / i.encours * 100 : 0, 1)} % de l’encours`, sous: 'Montant à relancer',
+      jauge: { valeur: i.encours ? i.echu / i.encours : 0, max: 1, zones: [] } })
+  },
+  {
+    cle: 'nonechu', titre: 'Encours non échu', unite: 'KMAD',
+    formule: 'Somme des soldes dont l’échéance n’est pas encore atteinte : encaissements attendus.',
+    lire: (i) => ({ valeur: i.nonEchu, formateur: fmtK, niveau: 'neutre', mot: `${formaterDecimal(i.encours ? i.nonEchu / i.encours * 100 : 0, 1)} % de l’encours`, sous: 'Encaissements à venir',
+      jauge: { valeur: i.encours ? i.nonEchu / i.encours : 0, max: 1, zones: [] } })
+  },
+  {
+    cle: 'plus90', titre: 'Créances > 90 j', unite: 'KMAD',
+    formule: 'Solde des factures en retard de plus de 90 jours : risque de créances douteuses.',
+    lire: (i, s) => ({ valeur: i.plus90, formateur: fmtK, niveau: statutPart90(i.part90, s), sous: `${formaterDecimal(i.part90 * 100, 1)} % de l’encours`,
+      jauge: { valeur: i.part90, max: Math.max(s.p90Rouge * 2, i.part90 * 1.08), zones: [[0, s.p90Vert, 'vert'], [s.p90Vert, s.p90Rouge, 'orange'], [s.p90Rouge, 1e9, 'rouge']] } })
+  }
+];
+
+/* Carte de graphique */
+function carteGraphique(titre, legende, classe, formule) {
+  const zone = el('div', { class: 'graphique ' + (classe || ''), role: 'img', 'aria-label': titre });
+  const pied = el('div', { class: 'pied-carte' });
+  const racine = el('section', { class: 'carte verre' },
+    el('div', { class: 'carte-entete' },
+      el('div', { class: 'carte-titres' }, el('h2', { class: 'carte-titre', text: titre }), legende ? el('p', { class: 'legende', text: legende }) : null),
+      formule ? infobulle(formule, titre) : null),
+    zone, pied);
+  return { racine, zone, pied };
+}
+
+/* =====================================================================
+   6. GRAPHIQUES (Apache ECharts)
+   ===================================================================== */
+const Graphiques = {
+  observer: typeof ResizeObserver !== 'undefined' ? new ResizeObserver((entrees) => {
+    for (const e of entrees) {
+      if (typeof echarts === 'undefined') return;
+      const g = echarts.getInstanceByDom(e.target);
+      if (g && e.contentRect.width > 0) g.resize();
+    }
+  }) : null,
+  carteEnregistree: false,
+  disponible() { return typeof echarts !== 'undefined'; },
+  obtenir(zone) {
+    if (!this.disponible()) {
+      if (!zone.firstChild) zone.append(el('div', { class: 'graphique-vide', text: 'Graphique indisponible : la bibliothèque graphique n’a pas pu être chargée. Vérifiez la connexion Internet.' }));
+      return null;
+    }
+    let g = echarts.getInstanceByDom(zone);
+    if (!g) {
+      g = echarts.init(zone, null, { renderer: 'canvas', locale: 'FR' });
+      if (this.observer) this.observer.observe(zone);
+    }
+    return g;
+  },
+  liberer(racine) {
+    if (!this.disponible()) return;
+    racine.querySelectorAll('.graphique').forEach((z) => {
+      const g = echarts.getInstanceByDom(z);
+      if (this.observer) this.observer.unobserve(z);
+      if (g) g.dispose();
+    });
+  },
+  enregistrerCarte() {
+    if (this.carteEnregistree || !this.disponible()) return;
+    echarts.registerMap('maroc', CONTOUR_MAROC);
+    this.carteEnregistree = true;
+  }
+};
+/* Infobulles des graphiques dessinées dans le canevas (aucun HTML injecté) */
+function optionsInfobulle(extra) {
+  return Object.assign({
+    renderMode: 'richText', confine: true,
+    backgroundColor: 'rgba(0,10,46,0.94)', borderColor: 'rgba(148,170,255,0.5)', borderWidth: 1,
+    padding: [10, 14], textStyle: { color: '#FFFFFF', fontFamily: 'Inter', fontSize: 13 }
+  }, extra || {});
+}
+const TEXTE_GRAPHIQUE = { fontFamily: 'Inter', color: 'rgba(255,255,255,0.82)', fontSize: 12 };
+const animationsGraphiques = () => !reduireAnimations.matches;
+
+function graphiqueJaugeRecouvrement(zone, taux, s) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  const niveau = statutRecouvrement(taux, s);
+  const coul = COULEUR_NIVEAU[niveau];
+  g.setOption({
+    animation: animationsGraphiques(), animationDuration: 1200,
+    series: [
+      {
+        type: 'gauge', startAngle: 215, endAngle: -35, min: 0, max: 100, radius: '96%', center: ['50%', '56%'],
+        axisLine: { lineStyle: { width: 3, color: [[s.trRouge, 'rgba(255,77,109,0.85)'], [s.trVert, 'rgba(255,176,32,0.85)'], [1, 'rgba(57,255,158,0.85)']] } },
+        progress: { show: false }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, anchor: { show: false }, title: { show: false }, detail: { show: false }, data: [{ value: 0 }]
+      },
+      {
+        type: 'gauge', startAngle: 215, endAngle: -35, min: 0, max: 100, radius: '86%', center: ['50%', '56%'],
+        progress: { show: true, roundCap: true, width: 18, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#94AAFF' }, { offset: 1, color: coul }]), shadowBlur: 28, shadowColor: coul } },
+        axisLine: { roundCap: true, lineStyle: { width: 18, color: [[1, 'rgba(148,170,255,0.12)']] } },
+        pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false }, anchor: { show: false },
+        title: { show: true, offsetCenter: [0, '30%'], color: 'rgba(255,255,255,0.75)', fontSize: 14, fontFamily: 'Inter' },
+        detail: { valueAnimation: animationsGraphiques(), offsetCenter: [0, '0%'], fontSize: 56, fontWeight: 700, fontFamily: 'Inter', color: '#FFFFFF', textShadowColor: 'rgba(148,170,255,0.8)', textShadowBlur: 22, formatter: (v) => NF1.format(v) + ' %' },
+        data: [{ value: Math.round(taux * 1000) / 10, name: 'des factures échues encaissées' }]
+      }
+    ]
+  }, true);
+}
+
+function graphiqueCarte(zone, villes) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  Graphiques.enregistrerCarte();
+  const placees = villes.filter((v) => v.coord).sort((a, b) => b.ca - a.ca);
+  const max = Math.max(1, ...placees.map((v) => v.ca));
+  const top = new Set(placees.slice(0, 6).map((v) => v.cle));
+  const effet = animationsGraphiques();
+  g.setOption({
+    animation: effet,
+    tooltip: optionsInfobulle({ trigger: 'item', formatter: (p) => p.data ? `${p.data.name}\nCA : ${formaterKMAD(p.data.ca)}\n${p.data.nbClients} client(s)` : '' }),
+    geo: {
+      map: 'maroc', roam: false, silent: true, layoutCenter: ['46%', '52%'], layoutSize: '84%', aspectScale: 0.92,
+      itemStyle: { areaColor: 'rgba(0,10,46,0.65)', borderColor: '#94AAFF', borderWidth: 1.4, shadowColor: 'rgba(148,170,255,0.75)', shadowBlur: 22 },
+      emphasis: { disabled: true }
+    },
+    series: [{
+      type: effet ? 'effectScatter' : 'scatter', coordinateSystem: 'geo', showEffectOn: 'render',
+      rippleEffect: { scale: 3.2, brushType: 'stroke', period: 4 },
+      symbolSize: (val) => 8 + 26 * Math.sqrt(val[2] / max),
+      itemStyle: { color: '#5FE6A0', shadowBlur: 14, shadowColor: '#5FE6A0' },
+      label: { show: true, position: 'left', color: '#FFFFFF', fontFamily: 'Inter', fontSize: 11, formatter: (p) => (top.has(p.data.cle) ? `${p.data.name} · ${fmtK(p.data.ca)}` : '') , textShadowColor: '#000', textShadowBlur: 4 },
+      labelLayout: { hideOverlap: true },
+      data: placees.map((v) => ({ name: v.ville, cle: v.cle, value: [v.coord[0], v.coord[1], v.ca], ca: v.ca, nbClients: v.nbClients, label: { position: v.coord[0] < -7 ? 'right' : 'left' } }))
+    }]
+  }, true);
+}
+
+function graphiqueRadarDSO(zone, d, series) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  // Chaque axe a sa propre échelle (les valeurs exactes sont dans l'infobulle)
+  const maxAxe = TRANCHES.map((t, i) => Math.max(0.5, ...series.map((s) => s.valeurs[i])) * 1.2);
+  g.setOption({
+    animation: animationsGraphiques(),
+    color: series.map((s) => s.couleur),
+    legend: { bottom: 0, textStyle: TEXTE_GRAPHIQUE, icon: 'circle', itemWidth: 10, itemHeight: 10 },
+    tooltip: optionsInfobulle({ trigger: 'item', formatter: (p) => `${p.name}\n` + TRANCHES.map((t, i) => `${t} : ${formaterJours(p.value[i])}`).join('\n') + `\nTotal : ${formaterJours(p.value.reduce((a, b) => a + b, 0))}` }),
+    radar: {
+      center: ['50%', '48%'], radius: '64%', shape: 'polygon', splitNumber: 4,
+      indicator: TRANCHES.map((t, i) => ({ name: t, max: maxAxe[i] })),
+      axisName: { color: '#FFFFFF', fontFamily: 'Inter', fontSize: 12 },
+      splitLine: { lineStyle: { color: 'rgba(148,170,255,0.20)' } }, splitArea: { show: false },
+      axisLine: { lineStyle: { color: 'rgba(148,170,255,0.28)' } }
+    },
+    series: [{ type: 'radar', symbolSize: 5, data: series.map((s) => ({ name: s.nom, value: s.valeurs, lineStyle: { width: s.epais ? 3 : 2, color: s.couleur, shadowBlur: 12, shadowColor: s.couleur }, areaStyle: { color: s.couleur, opacity: s.epais ? 0.22 : 0.08 }, itemStyle: { color: s.couleur } })) }]
+  }, true);
+}
+
+function graphiqueRadarImpact(zone, clients, s) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  const liste = clients.slice(0, 8);
+  if (liste.length < 3) { vider(zone); zone.append(el('div', { class: 'graphique-vide', text: 'Il faut au moins 3 clients dans cette activité pour tracer le radar.' })); return; }
+  const max = Math.max(s.impRouge, ...liste.map((c) => c.indice)) * 1.12;
+  const court = (t) => (t.length > 18 ? t.slice(0, 17) + '…' : t);
+  g.setOption({
+    animation: animationsGraphiques(),
+    legend: { bottom: 0, textStyle: TEXTE_GRAPHIQUE, icon: 'circle', itemWidth: 10, itemHeight: 10 },
+    tooltip: optionsInfobulle({ trigger: 'item', formatter: (p) => p.seriesIndex === 0 ? liste.map((c, i) => `${c.client} : ${formaterDecimal(p.value[i], 1)}`).join('\n') : p.name }),
+    radar: {
+      center: ['50%', '47%'], radius: '62%', shape: 'polygon', splitNumber: 4,
+      indicator: liste.map((c) => ({ name: court(c.client), max })),
+      axisName: { color: '#FFFFFF', fontFamily: 'Inter', fontSize: 11 },
+      splitLine: { lineStyle: { color: 'rgba(148,170,255,0.20)' } }, splitArea: { show: false },
+      axisLine: { lineStyle: { color: 'rgba(148,170,255,0.28)' } }
+    },
+    series: [{
+      type: 'radar',
+      data: [
+        { name: 'Indice d’impact', value: liste.map((c) => c.indice), symbolSize: 6, lineStyle: { width: 3, color: '#94AAFF', shadowBlur: 14, shadowColor: '#94AAFF' }, areaStyle: { color: '#94AAFF', opacity: 0.25 }, itemStyle: { color: '#C2CEFF' } },
+        { name: `Seuil rouge (${formaterEntier(s.impRouge)})`, value: liste.map(() => s.impRouge), symbol: 'none', lineStyle: { width: 1.5, type: 'dashed', color: COULEURS.rouge }, itemStyle: { color: COULEURS.rouge } },
+        { name: `Seuil orange (${formaterEntier(s.impOrange)})`, value: liste.map(() => s.impOrange), symbol: 'none', lineStyle: { width: 1.5, type: 'dashed', color: COULEURS.orange }, itemStyle: { color: COULEURS.orange } }
+      ]
+    }]
+  }, true);
+}
+
+function graphiqueAireDSO(zone, mois, serieBU, serieGlobal, nomBU, s) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  g.setOption({
+    animation: animationsGraphiques(),
+    grid: { left: 48, right: 72, top: 32, bottom: 64 },
+    legend: { bottom: 0, textStyle: TEXTE_GRAPHIQUE, icon: 'roundRect', itemWidth: 14, itemHeight: 8 },
+    tooltip: optionsInfobulle({ trigger: 'axis', formatter: (ps) => `${ps[0].axisValue}\n` + ps.map((p) => `${p.seriesName} : ${formaterJours(p.value)}`).join('\n') }),
+    xAxis: { type: 'category', boundaryGap: false, data: mois.map(libelleMois), axisLabel: TEXTE_GRAPHIQUE, axisLine: { lineStyle: { color: 'rgba(148,170,255,0.35)' } } },
+    yAxis: { type: 'value', name: 'jours', nameTextStyle: TEXTE_GRAPHIQUE, axisLabel: TEXTE_GRAPHIQUE, splitLine: { lineStyle: { color: COULEURS.grille } } },
+    series: [
+      {
+        name: nomBU, type: 'line', smooth: true, symbol: 'circle', symbolSize: 6, data: serieBU,
+        lineStyle: { width: 3, color: '#5FE6A0', shadowBlur: 14, shadowColor: '#5FE6A0' }, itemStyle: { color: '#5FE6A0' },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(95,230,160,0.55)' }, { offset: 1, color: 'rgba(95,230,160,0.02)' }]) },
+        markLine: { symbol: 'none', silent: true, label: { color: COULEURS.vert, formatter: `Cible ${formaterEntier(s.dsoCible)} j`, fontFamily: 'Inter' }, lineStyle: { color: COULEURS.vert, type: 'dashed', width: 1.5 }, data: [{ yAxis: s.dsoCible }] }
+      },
+      {
+        name: 'Global entreprise', type: 'line', smooth: true, symbol: 'none', data: serieGlobal,
+        lineStyle: { width: 2, type: 'dashed', color: '#94AAFF' }, itemStyle: { color: '#94AAFF' },
+        areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(148,170,255,0.25)' }, { offset: 1, color: 'rgba(148,170,255,0.0)' }]) }
+      }
+    ]
+  }, true);
+}
+
+function graphiqueBarresEmpilees(zone, categories, parTranche) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  g.setOption({
+    animation: animationsGraphiques(),
+    grid: { left: 64, right: 16, top: 24, bottom: 72 },
+    legend: { bottom: 0, textStyle: TEXTE_GRAPHIQUE, icon: 'roundRect', itemWidth: 12, itemHeight: 8 },
+    tooltip: optionsInfobulle({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => `${ps[0].axisValue}\n` + ps.map((p) => `${p.seriesName} : ${formaterEntier(p.value)} KMAD`).join('\n') + `\nTotal : ${formaterEntier(ps.reduce((a, p) => a + p.value, 0))} KMAD` }),
+    xAxis: { type: 'category', data: categories, axisLabel: Object.assign({}, TEXTE_GRAPHIQUE, { interval: 0 }), axisLine: { lineStyle: { color: 'rgba(148,170,255,0.35)' } } },
+    yAxis: { type: 'value', name: 'KMAD', nameTextStyle: TEXTE_GRAPHIQUE, axisLabel: Object.assign({}, TEXTE_GRAPHIQUE, { formatter: (v) => NF0.format(v) }), splitLine: { lineStyle: { color: COULEURS.grille } } },
+    series: TRANCHES.map((t, i) => ({
+      name: t, type: 'bar', stack: 'encours', barMaxWidth: 64, data: parTranche[i].map((v) => Math.round(v / 1000)),
+      itemStyle: { color: COULEURS_TRANCHES[i], borderRadius: i === TRANCHES.length - 1 ? [6, 6, 0, 0] : 0, shadowBlur: 10, shadowColor: COULEURS_TRANCHES[i] }
+    }))
+  }, true);
+}
+
+function graphiqueDonut(zone, valeurs, total) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  g.setOption({
+    animation: animationsGraphiques(),
+    legend: { bottom: 0, textStyle: TEXTE_GRAPHIQUE, icon: 'circle', itemWidth: 10, itemHeight: 10 },
+    tooltip: optionsInfobulle({ trigger: 'item', formatter: (p) => `${p.name}\n${formaterKMAD(p.value)} · ${NF1.format(p.percent)} %` }),
+    title: { text: formaterEntier(total / 1000), subtext: 'KMAD d’encours', left: 'center', top: '36%', textStyle: { color: '#FFFFFF', fontFamily: 'Inter', fontSize: 30, fontWeight: 700 }, subtextStyle: { color: 'rgba(255,255,255,0.75)', fontFamily: 'Inter', fontSize: 13 } },
+    series: [{
+      type: 'pie', radius: ['56%', '78%'], center: ['50%', '45%'], avoidLabelOverlap: true, padAngle: 2,
+      itemStyle: { borderRadius: 8, borderColor: 'rgba(0,10,46,0.9)', borderWidth: 2 },
+      label: { show: false }, labelLine: { show: false },
+      data: TRANCHES.map((t, i) => ({ name: t, value: valeurs[i], itemStyle: { color: COULEURS_TRANCHES[i], shadowBlur: 14, shadowColor: COULEURS_TRANCHES[i] } }))
+    }]
+  }, true);
+}
+
+function graphiqueEcheancier(zone, ech) {
+  const g = Graphiques.obtenir(zone); if (!g) return;
+  const cats = ['Déjà en retard', ...ech.mois.map(libelleMois)];
+  const vals = [ech.retard, ...ech.montants].map((v) => Math.round(v / 1000));
+  g.setOption({
+    animation: animationsGraphiques(),
+    grid: { left: 64, right: 16, top: 24, bottom: 40 },
+    tooltip: optionsInfobulle({ trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: (ps) => `${ps[0].axisValue}\n${formaterEntier(ps[0].value)} KMAD` }),
+    xAxis: { type: 'category', data: cats, axisLabel: Object.assign({}, TEXTE_GRAPHIQUE, { interval: 0, rotate: cats.length > 6 ? 30 : 0 }), axisLine: { lineStyle: { color: 'rgba(148,170,255,0.35)' } } },
+    yAxis: { type: 'value', name: 'KMAD', nameTextStyle: TEXTE_GRAPHIQUE, axisLabel: Object.assign({}, TEXTE_GRAPHIQUE, { formatter: (v) => NF0.format(v) }), splitLine: { lineStyle: { color: COULEURS.grille } } },
+    series: [{
+      type: 'bar', barMaxWidth: 48,
+      data: vals.map((v, i) => ({ value: v, itemStyle: { color: i === 0 ? COULEURS.rouge : '#94AAFF', borderRadius: [8, 8, 0, 0], shadowBlur: 14, shadowColor: i === 0 ? COULEURS.rouge : '#94AAFF' } })),
+      label: { show: true, position: 'top', color: '#FFFFFF', fontFamily: 'Inter', fontSize: 11, formatter: (p) => NF0.format(p.value) }
+    }]
+  }, true);
+}
+
+/* =====================================================================
+   5 bis. ÉCRANS
+   ===================================================================== */
+const etat = {
+  donnees: null,
+  calcul: null,
+  vue: 'global',
+  vueCourante: null,
+  filtres: { bu: 'toutes', recherche: '' },
+  tri: { cle: 'indice', sens: -1 },
+  clientOuvert: null,
+  alerte: null,
+  premierChargement: true
+};
+const contenu = document.getElementById('contenu');
+
+/* Navigation : Global, 3 BU, Trésorerie, Détail clients */
+function listeVues() {
+  const vues = [{ id: 'global', libelle: 'Vue globale', court: 'Global', icone: 'global' }];
+  const icBU = ['fil', 'cintre', 'maison'];
+  if (etat.donnees) etat.donnees.bus.forEach((b, i) => vues.push({ id: 'bu-' + (i + 1), libelle: b, court: b.split(/[\s&]+/)[0], icone: icBU[i] || 'activite', bu: b }));
+  vues.push({ id: 'tresorerie', libelle: 'Trésorerie', court: 'Tréso', icone: 'tresorerie' });
+  vues.push({ id: 'clients', libelle: 'Détail clients', court: 'Clients', icone: 'clients' });
+  return vues;
+}
+function construireNavigation() {
+  const ul = vider(document.getElementById('liste-nav'));
+  const vues = listeVues();
+  vues.forEach((v, i) => {
+    if (v.id === 'tresorerie') ul.append(el('li', { class: 'nav-separateur', role: 'presentation', 'aria-hidden': 'true' }));
+    ul.append(el('li', null,
+      el('button', { type: 'button', class: 'nav-lien', 'data-vue': v.id, 'aria-current': v.id === etat.vue ? 'page' : null, on: { click: () => allerA(v.id) } },
+        icone(v.icone), el('span', { class: 'nav-texte', text: v.libelle }), el('span', { class: 'nav-court', text: v.court, 'aria-hidden': 'true' })),
+      el('span', { class: 'nav-infobulle', text: v.libelle, 'aria-hidden': 'true' })));
+    void i;
+  });
+}
+function majNavigation() {
+  document.querySelectorAll('.nav-lien').forEach((b) => { if (b.dataset.vue === etat.vue) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+function allerA(id) {
+  if (location.hash !== '#' + id) location.hash = id;
+  else afficherVue(id, true);
+}
+window.addEventListener('hashchange', () => afficherVue(location.hash.slice(1) || 'global', true));
+
+function vueValide(id) { return listeVues().some((v) => v.id === id); }
+
+/* Affiche un écran (construction complète) */
+function afficherVue(id, remonter) {
+  if (!vueValide(id)) id = 'global';
+  etat.vue = id;
+  majNavigation();
+  if (!etat.donnees) return;
+  if (etat.vueCourante) Graphiques.liberer(contenu);
+  vider(contenu);
+  const def = listeVues().find((v) => v.id === id);
+  let vue;
+  if (id === 'tresorerie') vue = vueTresorerie();
+  else if (id === 'clients') vue = vueClients();
+  else vue = vueSynthese(def.bu || 'global', def.libelle);
+  etat.vueCourante = vue;
+  if (etat.alerte) contenu.append(bandeauAlerte(etat.alerte));
+  contenu.append(vue.racine);
+  vue.actualiser(false);
+  document.title = def.libelle + ' · Pilotage du cash';
+  if (remonter) { window.scrollTo(0, 0); const t = contenu.querySelector('h1'); if (t) t.focus({ preventScroll: true }); }
+}
+
+function enteteVue(titre, sousTitre) {
+  return el('header', { class: 'entete-vue' }, el('h1', { class: 'titre', text: titre, tabindex: '-1' }), el('p', { class: 'sous-titre', text: sousTitre }));
+}
+function sousTitrePeriode(d) {
+  return `${d.entreprise} · clôture au ${formaterDate(d.periode.cloture)} · 12 mois glissants · montants en KMAD`;
+}
+
+/* Écran Global ou Business Unit */
+function vueSynthese(perimetre, libelle) {
+  const d = etat.donnees;
+  const estGlobal = perimetre === 'global';
+  const reponse = el('p', { class: 'reponse-texte' });
+  const reponseStatut = el('span');
+  const cartes = DEFS_KPI_SYNTHESE.map(creerCarteKPI);
+  const cJauge = carteGraphique('Taux de recouvrement', 'Encaissé ÷ facturé, sur les seules factures échues', 'jauge', 'Taux de recouvrement = montant encaissé ÷ montant facturé, sur les factures dont l’échéance est dépassée à la clôture. Seuil vert ≥ 90 %, rouge < 80 %.');
+  const cCarte = carteGraphique('Chiffre d’affaires par ville', 'CA TTC de la période, de Tanger à Lagouira', 'haut', 'Somme des montants TTC facturés pendant la période, regroupés par ville du client (référentiel clients).');
+  const cRadar = estGlobal
+    ? carteGraphique('Répartition du DSO', 'Jours de DSO portés par chaque tranche d’âge, par BU', null, 'Pour chaque tranche : encours de la tranche ÷ CA × nombre de jours. La somme des 5 tranches donne le DSO.')
+    : carteGraphique('Radar de l’indice d’impact', 'Clients de la BU (8 au maximum, les plus impactants)', null, 'Indice d’impact = part de l’encours total du client × DSO du client ÷ DSO cible × 100. Orange dès 5, rouge dès 8.');
+  const cAire = estGlobal ? null : carteGraphique('Tendance du DSO', 'DSO cumulé par mois de facturation : BU et global', null, 'Pour chaque mois : soldes restant dus des factures émises jusqu’à ce mois ÷ CA de la période × nombre de jours. La dernière valeur est égale au DSO.');
+  const listePoints = el('ul', { class: 'liste-points' });
+  const cPoints = el('section', { class: 'carte verre' }, el('div', { class: 'carte-entete' }, el('div', { class: 'carte-titres' }, el('h2', { class: 'carte-titre', text: 'Points d’attention' }), el('p', { class: 'legende', text: 'Rédigés automatiquement à partir des chiffres' }))), listePoints);
+  const piedJauge = cJauge.pied;
+  const piedCarte = cCarte.pied;
+
+  const racine = el('section', { class: 'vue', 'aria-labelledby': 'titre-vue' },
+    enteteVue(libelle, sousTitrePeriode(d)),
+    el('div', { class: 'reponse verre', role: 'status' }, reponseStatut, reponse),
+    el('div', { class: 'grille-kpi' }, cartes.map((c) => c.racine)),
+    el('div', { class: 'grille-2' }, cJauge.racine, cCarte.racine),
+    estGlobal ? el('div', { class: 'grille-2' }, cRadar.racine, cPoints) : el('div', { class: 'grille-2' }, cAire.racine, cRadar.racine),
+    estGlobal ? blocParametres() : cPoints);
+  racine.querySelector('h1').id = 'titre-vue';
+
+  return {
+    racine,
+    actualiser(signaler) {
+      const dd = etat.donnees;
+      const fs = filtrerPerimetre(dd.factures, perimetre);
+      const ind = calculerIndicateurs(fs, dd);
+      const s = dd.seuils;
+      if (fs.length === 0) {
+        remplacer(reponse, 'Aucune facture pour ce périmètre dans le fichier.');
+        return [];
+      }
+      const niv = statutDSO(ind.dso, s);
+      remplacer(reponseStatut, pastilleStatut(niv));
+      vider(reponse);
+      const ecart = ind.dso - s.dsoCible;
+      reponse.append('DSO de ', el('strong', { class: 'chiffre', text: formaterDecimal(ind.dso, 1) + ' jours' }),
+        ecart > 0 ? `, ${formaterDecimal(ecart, 1)} jours au-dessus de la cible de ${formaterEntier(s.dsoCible)} jours : ` : `, sous la cible de ${formaterEntier(s.dsoCible)} jours. `,
+        ecart > 0 ? el('strong', { class: 'chiffre', text: formaterKMAD(ind.immobilise) }) : '',
+        ecart > 0 ? ' de trésorerie immobilisée.' : '');
+      const changes = [];
+      for (const c of cartes) if (c.maj(ind, dd) && signaler) changes.push(c.racine);
+      graphiqueJaugeRecouvrement(cJauge.zone, ind.tauxRec, s);
+      remplacer(piedJauge, pastilleStatut(statutRecouvrement(ind.tauxRec, s)), el('span', { class: 'chiffre', text: `Encaissé ${formaterKMAD(ind.recEncaisse)} sur ${formaterKMAD(ind.recFacture)} échus` }));
+      const villes = calculerCAParVille(fs, dd);
+      graphiqueCarte(cCarte.zone, villes);
+      const nonPlacees = villes.filter((v) => !v.coord).map((v) => v.ville);
+      remplacer(piedCarte, el('span', { class: 'chiffre', text: `${villes.length} ville(s) · CA ${formaterKMAD(ind.ca)}` }), nonPlacees.length ? el('span', { text: ` · Ville(s) non placée(s) : ${nonPlacees.join(', ')}` }) : null);
+      const clients = calculerClients(dd);
+      if (estGlobal) {
+        const series = [{ nom: 'Global', valeurs: calculerDispatchDSO(dd.factures, dd), couleur: '#94AAFF', epais: true }];
+        dd.bus.forEach((b, i) => series.push({ nom: b, valeurs: calculerDispatchDSO(filtrerPerimetre(dd.factures, b), dd), couleur: COULEURS_BU[i % COULEURS_BU.length] }));
+        graphiqueRadarDSO(cRadar.zone, dd, series);
+        remplacer(cRadar.pied, el('span', { class: 'chiffre', text: `Global : ${formaterJours(ind.dso)} = ` + TRANCHES.map((t, i) => formaterDecimal(series[0].valeurs[i], 1)).join(' + ') }));
+      } else {
+        const clientsBU = clients.filter((c) => c.bu === perimetre);
+        graphiqueRadarImpact(cRadar.zone, clientsBU, s);
+        const mois = listeMois(dd);
+        graphiqueAireDSO(cAire.zone, mois, calculerConstructionDSO(fs, dd, mois), calculerConstructionDSO(dd.factures, dd, mois), perimetre, s);
+        remplacer(cAire.pied, el('span', { class: 'chiffre', text: `DSO ${perimetre} : ${formaterJours(ind.dso)} · global : ${formaterJours(calculerIndicateurs(dd.factures, dd).dso)}` }));
+        const rouges = clientsBU.filter((c) => c.statutImpact === 'rouge').length;
+        remplacer(cRadar.pied, pastilleStatut(rouges ? 'rouge' : 'vert', rouges ? `${rouges} client(s) au-dessus du seuil rouge` : 'Aucun client au-dessus du seuil rouge'));
+      }
+      const clientsPerim = estGlobal ? clients : clients.filter((c) => c.bu === perimetre);
+      vider(listePoints);
+      for (const p of genererPointsAttention(dd, ind, clientsPerim, estGlobal ? 'global' : perimetre)) {
+        listePoints.append(el('li', { class: 'point-attention' }, pastilleStatut(p.niveau), el('p', { text: p.texte })));
+      }
+      return changes;
+    }
+  };
+}
+
+/* Paramètres et hypothèses du fichier (transparence) */
+function blocParametres() {
+  const d = etat.donnees, s = d.seuils, b = d.bilan;
+  const items = [
+    `Période : du ${formaterDate(d.periode.debut)} au ${formaterDate(d.periode.cloture)} (${formaterEntier(d.periode.nbJours)} jours).`,
+    `${formaterEntier(d.factures.length)} factures lues dans l’onglet « ${d.onglet} », ${formaterEntier(d.referentiel.size)} clients au référentiel, ${d.bus.length} Business Units.`,
+    `Seuils : DSO cible ${formaterEntier(s.dsoCible)} j (rouge au-delà de ${formaterEntier(s.dsoRouge)} j) · recouvrement vert ≥ ${formaterEntier(s.trVert * 100)} %, rouge < ${formaterEntier(s.trRouge * 100)} % · retard moyen vert ≤ ${formaterEntier(s.addVert)} j, rouge > ${formaterEntier(s.addRouge)} j · créances > 90 j vert ≤ ${formaterEntier(s.p90Vert * 100)} %, rouge > ${formaterEntier(s.p90Rouge * 100)} %.`,
+    ...b.hypotheses
+  ];
+  if (b.cellulesErreur) items.push(`${b.cellulesErreur} cellule(s) en erreur (#N/A, #DIV/0!…) traitées comme vides.`);
+  if (b.lignesIgnorees) items.push(`${b.lignesIgnorees} ligne(s) ignorée(s) : client, montant ou date illisible.`);
+  if (b.doublons) items.push(`${b.doublons} numéro(s) de facture en double.`);
+  if (b.colonnesIgnorees.length) items.push(`Colonne(s) ignorée(s) pour sécurité : ${b.colonnesIgnorees.join(', ')}.`);
+  return el('details', { class: 'parametres verre' }, el('summary', { text: 'Paramètres et contrôles du fichier' }), el('ul', { class: 'liste-params' }, items.map((t) => el('li', { text: t }))));
+}
+
+/* Écran Trésorerie */
+function vueTresorerie() {
+  const d = etat.donnees;
+  const reponse = el('p', { class: 'reponse-texte' });
+  const reponseStatut = el('span');
+  const cartes = DEFS_KPI_TRESORERIE.map(creerCarteKPI);
+  const cEch = carteGraphique('Encaissements attendus', 'Soldes restant dus par mois d’échéance', null, 'Factures non soldées regroupées par mois d’échéance ; la première barre regroupe les montants déjà échus et non encaissés.');
+  const cDonut = carteGraphique('Balance âgée', 'Répartition de l’encours par tranche (5 parts)', null, 'Encours de chaque tranche d’âge (non échue, 1-30 j, 31-60 j, 61-90 j, plus de 90 j) ÷ encours total.');
+  const cBarres = carteGraphique('Balance âgée par Business Unit', 'Encours empilé par tranche d’âge', null, 'Pour chaque BU : somme des soldes restant dus par tranche d’âge, en KMAD.');
+  const listeRecos = el('ul', { class: 'liste-recos' });
+  const corpsTop = el('tbody');
+  const racine = el('section', { class: 'vue', 'aria-labelledby': 'titre-vue' },
+    enteteVue('Trésorerie', sousTitrePeriode(d)),
+    el('div', { class: 'reponse verre', role: 'status' }, reponseStatut, reponse),
+    el('div', { class: 'grille-kpi' }, cartes.map((c) => c.racine)),
+    el('div', { class: 'grille-2' }, cEch.racine, cDonut.racine),
+    cBarres.racine,
+    el('section', { class: 'carte verre' }, el('div', { class: 'carte-titres' }, el('h2', { class: 'carte-titre', text: 'Trois actions chiffrées' }), el('p', { class: 'legende', text: 'Mêmes règles que l’onglet « Tableau de bord » du fichier' })), listeRecos),
+    el('section', { class: 'carte verre' },
+      el('div', { class: 'carte-titres' }, el('h2', { class: 'carte-titre', text: 'Les 5 clients à plus fort impact' }), el('p', { class: 'legende', text: 'Classés par indice d’impact sur le DSO global' })),
+      el('div', { class: 'table-conteneur' }, el('table', { class: 'tableau' },
+        el('thead', null, el('tr', null, ['Rang', 'Client', 'BU', 'DSO (j)', 'Encours (KMAD)', 'Indice', 'Trésorerie libérable (KMAD)'].map((t, i) => el('th', { scope: 'col', class: i >= 3 ? 'nombre' : null, text: t })))),
+        corpsTop))));
+  racine.querySelector('h1').id = 'titre-vue';
+  return {
+    racine,
+    actualiser(signaler) {
+      const dd = etat.donnees;
+      const ind = calculerIndicateurs(dd.factures, dd);
+      const clients = calculerClients(dd);
+      const recos = calculerRecommandations(dd, clients, ind);
+      remplacer(reponseStatut, pastilleStatut(ind.immobilise > 0 ? statutDSO(ind.dso, dd.seuils) : 'vert'));
+      remplacer(reponse, el('strong', { class: 'chiffre', text: formaterKMAD(ind.immobilise) }), ` de trésorerie immobilisée au-delà de la cible de ${formaterEntier(dd.seuils.dsoCible)} jours. L’action la plus rentable libérerait `, el('strong', { class: 'chiffre', text: formaterKMAD(Math.max(...recos.map((r) => r.montant))) }), '.');
+      const changes = [];
+      for (const c of cartes) if (c.maj(ind, dd) && signaler) changes.push(c.racine);
+      graphiqueEcheancier(cEch.zone, calculerEcheancier(dd.factures));
+      const bal = calculerBalanceAgee(dd.factures);
+      graphiqueDonut(cDonut.zone, TRANCHES.map((t) => bal.get(t)), ind.encours);
+      const parTranche = TRANCHES.map(() => []);
+      for (const b of dd.bus) { const bb = calculerBalanceAgee(filtrerPerimetre(dd.factures, b)); TRANCHES.forEach((t, i) => parTranche[i].push(bb.get(t))); }
+      graphiqueBarresEmpilees(cBarres.zone, dd.bus.map((b) => b.split(/[\s&]+/)[0]), parTranche);
+      remplacer(cBarres.pied, el('span', { text: dd.bus.map((b, i) => `${b.split(/[\s&]+/)[0]} = ${b}`).join(' · ') }));
+      vider(listeRecos);
+      for (const r of recos) listeRecos.append(el('li', { class: 'reco' }, el('h3', { text: r.titre }), el('span', { class: 'reco-montant chiffre', text: formaterKMAD(r.montant) }), el('p', { text: r.texte })));
+      vider(corpsTop);
+      for (const c of clients.slice(0, 5)) {
+        corpsTop.append(el('tr', { class: 'ligne-client' },
+          el('td', { 'data-libelle': 'Rang', class: 'chiffre', text: String(c.rang) }),
+          el('td', { 'data-libelle': 'Client', text: c.client }),
+          el('td', { 'data-libelle': 'BU', text: c.bu }),
+          el('td', { 'data-libelle': 'DSO (j)', class: 'nombre', text: formaterDecimal(c.dso, 1) }),
+          el('td', { 'data-libelle': 'Encours (KMAD)', class: 'nombre', text: fmtK(c.encours) }),
+          el('td', { 'data-libelle': 'Indice', class: 'nombre' }, el('span', { text: formaterDecimal(c.indice, 1) + ' ' }), pastilleStatut(c.statutImpact)),
+          el('td', { 'data-libelle': 'Trésorerie libérable (KMAD)', class: 'nombre', text: fmtK(c.liberable) })));
+      }
+      return changes;
+    }
+  };
+}
+
+/* Écran Détail clients */
+const COLONNES_TABLE = [
+  { cle: 'client', titre: 'Client', type: 'texte' },
+  { cle: 'bu', titre: 'BU', type: 'texte' },
+  { cle: 'ville', titre: 'Ville', type: 'texte' },
+  { cle: 'ca', titre: 'CA (KMAD)', type: 'kmad' },
+  { cle: 'encours', titre: 'Encours (KMAD)', type: 'kmad' },
+  { cle: 'echu', titre: 'Échu (KMAD)', type: 'kmad' },
+  { cle: 'plus90', titre: '> 90 j (KMAD)', type: 'kmad' },
+  { cle: 'dso', titre: 'DSO (j)', type: 'jours' },
+  { cle: 'indice', titre: 'Indice d’impact', type: 'indice' },
+  { cle: 'liberable', titre: 'Libérable (KMAD)', type: 'kmad' }
+];
+function vueClients() {
+  const d = etat.donnees;
+  const selectBU = el('select', { id: 'filtre-bu', on: { change: (e) => { etat.filtres.bu = e.target.value; remplir(); } } },
+    el('option', { value: 'toutes', text: 'Toutes les BU' }), d.bus.map((b) => el('option', { value: b, text: b })));
+  selectBU.value = d.bus.includes(etat.filtres.bu) ? etat.filtres.bu : 'toutes';
+  const recherche = el('input', { id: 'filtre-recherche', type: 'search', placeholder: 'Nom du client…', autocomplete: 'off', maxlength: '80', value: etat.filtres.recherche, on: { input: (e) => { etat.filtres.recherche = e.target.value; remplir(); } } });
+  const compteur = el('p', { class: 'legende', 'aria-live': 'polite' });
+  const tetes = el('tr');
+  const corps = el('tbody');
+  const boutonExport = el('button', { type: 'button', class: 'btn btn-principal', on: { click: () => exporterClients() } }, icone('exporter'), 'Exporter la liste (CSV)');
+  const racine = el('section', { class: 'vue', 'aria-labelledby': 'titre-vue' },
+    enteteVue('Détail clients', sousTitrePeriode(d)),
+    el('section', { class: 'carte verre' },
+      el('div', { class: 'barre-actions' },
+        el('div', { class: 'filtres' },
+          el('label', { class: 'champ', for: 'filtre-bu' }, 'Business Unit', selectBU),
+          el('label', { class: 'champ', for: 'filtre-recherche' }, 'Rechercher un client', recherche)),
+        boutonExport),
+      compteur,
+      el('div', { class: 'table-conteneur' }, el('table', { class: 'tableau', 'aria-label': 'Indicateurs par client' }, el('thead', null, tetes), corps))));
+  racine.querySelector('h1').id = 'titre-vue';
+
+  function lignesFiltrees() {
+    const q = normaliser(etat.filtres.recherche);
+    let l = calculerClients(etat.donnees);
+    if (etat.filtres.bu !== 'toutes') l = l.filter((c) => c.bu === etat.filtres.bu);
+    if (q) l = l.filter((c) => normaliser(c.client).includes(q));
+    const { cle, sens } = etat.tri;
+    l.sort((a, b) => {
+      const x = a[cle], y = b[cle];
+      if (typeof x === 'number' && typeof y === 'number') return (x - y) * sens;
+      return String(x).localeCompare(String(y), 'fr') * sens;
+    });
+    return l;
+  }
+  function entetes() {
+    vider(tetes);
+    for (const col of COLONNES_TABLE) {
+      const actif = etat.tri.cle === col.cle;
+      tetes.append(el('th', { scope: 'col', class: col.type !== 'texte' ? 'nombre' : null, 'aria-sort': actif ? (etat.tri.sens > 0 ? 'ascending' : 'descending') : 'none' },
+        el('button', { type: 'button', class: 'tri', 'aria-pressed': actif ? 'true' : 'false', on: { click: () => { etat.tri = { cle: col.cle, sens: actif ? -etat.tri.sens : (col.type === 'texte' ? 1 : -1) }; remplir(); } } }, col.titre, icone('tri', 'petite'))));
+    }
+    tetes.append(el('th', { scope: 'col', text: 'Statut' }));
+  }
+  function formatCellule(c, col) {
+    const v = c[col.cle];
+    if (col.type === 'kmad') return fmtK(v);
+    if (col.type === 'jours') return formaterDecimal(v, 1);
+    if (col.type === 'indice') return formaterDecimal(v, 1);
+    return v || '—';
+  }
+  function remplir() {
+    entetes();
+    vider(corps);
+    const l = lignesFiltrees();
+    compteur.textContent = `${l.length} client(s) affiché(s) · cliquez sur un client pour voir ses factures`;
+    if (l.length === 0) {
+      corps.append(el('tr', null, el('td', { colspan: String(COLONNES_TABLE.length + 1), text: 'Aucun client ne correspond à ces filtres.' })));
+      return;
+    }
+    for (const c of l) {
+      const ouvert = etat.clientOuvert === c.cle;
+      const idDetail = 'detail-' + c.rang;
+      const tr = el('tr', { class: 'ligne-client' });
+      COLONNES_TABLE.forEach((col, i) => {
+        if (i === 0) {
+          tr.append(el('td', { class: 'cellule-client', 'data-libelle': col.titre },
+            el('button', { type: 'button', class: 'bouton-client', 'aria-expanded': ouvert ? 'true' : 'false', 'aria-controls': idDetail, on: { click: () => { etat.clientOuvert = ouvert ? null : c.cle; remplir(); } } }, icone('chevron'), c.client)));
+        } else {
+          tr.append(el('td', { 'data-libelle': col.titre, class: col.type !== 'texte' ? 'nombre' : null, text: formatCellule(c, col) }));
+        }
+      });
+      tr.append(el('td', { 'data-libelle': 'Statut DSO' }, pastilleStatut(c.statutDso)));
+      corps.append(tr);
+      if (ouvert) corps.append(el('tr', { class: 'ligne-detail', id: idDetail }, el('td', { colspan: String(COLONNES_TABLE.length + 1) }, tableFactures(c))));
+    }
+  }
+  return { racine, actualiser() { remplir(); return []; } };
+}
+function tableFactures(c) {
+  const fs = c.factures.slice().sort((a, b) => a.dJ - b.dJ);
+  const tetes = ['N° de facture', 'Date', 'Échéance', 'Montant TTC', 'Encaissé', 'Solde', 'État', 'Retard (j)'];
+  return el('div', null,
+    el('p', { class: 'legende', text: `${c.client} · ${c.bu} · ${c.ville || 'ville non renseignée'} · conditions ${c.conditions === null ? '—' : formaterEntier(c.conditions) + ' j'} · rang d’impact ${c.rang}` }),
+    el('table', { class: 'sous-tableau' },
+      el('thead', null, el('tr', null, tetes.map((t, i) => el('th', { scope: 'col', class: i >= 3 && i !== 6 ? 'nombre' : null, text: t })))),
+      el('tbody', null, fs.map((f) => el('tr', null,
+        el('td', { 'data-libelle': tetes[0], text: f.numero }),
+        el('td', { 'data-libelle': tetes[1], text: formaterDate(f.dJ) }),
+        el('td', { 'data-libelle': tetes[2], text: formaterDate(f.echJ) }),
+        el('td', { 'data-libelle': tetes[3], class: 'nombre', text: formaterEntier(f.montant) }),
+        el('td', { 'data-libelle': tetes[4], class: 'nombre', text: formaterEntier(f.encaisse) }),
+        el('td', { 'data-libelle': tetes[5], class: 'nombre', text: formaterEntier(f.solde) }),
+        el('td', { 'data-libelle': tetes[6], text: f.tranche === 'Soldée' || f.tranche === 'Non échue' ? f.tranche : 'Échue · ' + f.tranche }),
+        el('td', { 'data-libelle': tetes[7], class: 'nombre', text: String(f.retard) }))))));
+}
+
+/* Export CSV (formules neutralisées) */
+function exporterClients() {
+  const d = etat.donnees;
+  if (!d) return;
+  let l = calculerClients(d);
+  if (etat.filtres.bu !== 'toutes') l = l.filter((c) => c.bu === etat.filtres.bu);
+  const q = normaliser(etat.filtres.recherche);
+  if (q) l = l.filter((c) => normaliser(c.client).includes(q));
+  const nb = (v, n) => (Math.round(v * Math.pow(10, n)) / Math.pow(10, n)).toFixed(n).replace('.', ',');
+  const esc = (v) => {
+    const s = String(neutraliserCellule(v));
+    return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lignes = [['Rang', 'Client', 'BU', 'Ville', 'Conditions (j)', 'CA TTC (MAD)', 'Encours (MAD)', 'Échu (MAD)', '> 90 j (MAD)', 'DSO (j)', "Indice d'impact", 'Trésorerie libérable (MAD)', 'Statut DSO']];
+  for (const c of l) lignes.push([String(c.rang), c.client, c.bu, c.ville, c.conditions === null ? '' : String(c.conditions), nb(c.ca, 0), nb(c.encours, 0), nb(c.echu, 0), nb(c.plus90, 0), nb(c.dso, 1), nb(c.indice, 2), nb(c.liberable, 0), NIVEAUX[c.statutDso].mot]);
+  const csv = '﻿' + lignes.map((r, i) => r.map((v, j) => (i > 0 && j >= 5 && j <= 11 ? v : esc(v))).join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: 'clients-' + formaterDate(d.periode.cloture).split('/').reverse().join('-') + '.csv', rel: 'noopener noreferrer' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('succes', `Export prêt : ${l.length} client(s).`);
+}
+
+/* Bandeau d'alerte (structure invalide : anciennes données conservées) */
+function bandeauAlerte(a) {
+  return el('div', { class: 'bandeau ' + (a.type === 'erreur' ? 'bandeau-erreur' : 'bandeau-info'), role: 'alert' },
+    icone(a.type === 'erreur' ? 'critique' : 'alerte'), el('p', { text: a.message }),
+    el('button', { type: 'button', class: 'btn-lien', on: { click: () => { etat.alerte = null; afficherVue(etat.vue, false); } } }, 'Masquer'));
+}
+
+/* États : chargement, vide, erreur */
+function afficherChargement() {
+  Graphiques.liberer(contenu);
+  remplacer(contenu, el('div', { class: 'squelette', 'aria-busy': 'true', 'aria-label': 'Chargement des données' },
+    el('div', { class: 'os', style: 'height:56px;width:min(520px,80%)' }),
+    el('div', { class: 'os', style: 'height:88px' }),
+    el('div', { class: 'grille-kpi' }, [1, 2, 3, 4].map(() => el('div', { class: 'os', style: 'height:220px' }))),
+    el('div', { class: 'grille-2' }, el('div', { class: 'os', style: 'height:380px' }), el('div', { class: 'os', style: 'height:380px' }))));
+}
+function afficherVide() {
+  etat.vueCourante = null;
+  Graphiques.liberer(contenu);
+  const direct = Sync.directPossible();
+  remplacer(contenu, el('section', { class: 'etat-vide verre', 'aria-labelledby': 'titre-vide' },
+    el('h1', { class: 'titre', id: 'titre-vide', text: 'Connecter mon fichier Excel', tabindex: '-1' }),
+    el('p', { text: 'Aucune donnée pour l’instant. Connectez votre fichier de factures : il est lu dans votre navigateur et rien n’est envoyé sur Internet.' }),
+    el('div', { class: 'zone-depot' }, icone('fichier'), el('strong', { text: 'Glissez votre fichier ici' }), el('span', { class: 'legende', text: '.xlsx, .xlsm, .xls ou .csv · 10 Mo maximum' })),
+    el('div', { class: 'boutons-ligne' },
+      direct ? el('button', { type: 'button', class: 'btn btn-principal', on: { click: () => Sync.connecter() } }, icone('sync'), 'Connecter mon fichier Excel') : null,
+      el('button', { type: 'button', class: direct ? 'btn btn-secondaire' : 'btn btn-principal', on: { click: () => Sync.importer() } }, icone('importer'), 'Importer un fichier')),
+    direct ? null : el('p', { class: 'legende', text: 'Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.' })));
+}
+function afficherErreur(message) {
+  etat.vueCourante = null;
+  Graphiques.liberer(contenu);
+  remplacer(contenu, el('section', { class: 'etat-vide verre', role: 'alert' },
+    icone('critique'),
+    el('h1', { class: 'titre-section', text: 'Le fichier n’a pas pu être lu' }),
+    el('p', { text: message }),
+    el('div', { class: 'boutons-ligne' },
+      el('button', { type: 'button', class: 'btn btn-principal', on: { click: () => Sync.reessayer() } }, 'Réessayer'),
+      el('button', { type: 'button', class: 'btn btn-secondaire', on: { click: () => Sync.importer() } }, icone('importer'), 'Importer un autre fichier'))));
+}
+
+/* Toasts */
+function toast(type, message) {
+  const zone = document.getElementById('toasts');
+  const t = el('div', { class: 'toast toast-' + type, role: type === 'erreur' ? 'alert' : 'status' }, icone(type === 'succes' ? 'ok' : type === 'erreur' ? 'critique' : 'info'), el('p', { text: message }));
+  zone.append(t);
+  while (zone.children.length > 3) zone.firstChild.remove();
+  setTimeout(() => t.remove(), 5500);
+}
+
+/* Fenêtre de confirmation avant une action importante */
+function confirmer(titre, message, libelleAction) {
+  return new Promise((resolve) => {
+    const precedent = document.activeElement;
+    const fermer = (ok) => { voile.remove(); document.removeEventListener('keydown', clavier); if (precedent && precedent.focus) precedent.focus(); resolve(ok); };
+    const annuler = el('button', { type: 'button', class: 'btn btn-secondaire', on: { click: () => fermer(false) } }, 'Annuler');
+    const valider = el('button', { type: 'button', class: 'btn btn-principal', on: { click: () => fermer(true) } }, libelleAction);
+    const voile = el('div', { class: 'voile-modale', on: { click: (e) => { if (e.target === voile) fermer(false); } } },
+      el('div', { class: 'modale verre', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titre-modale' },
+        el('h2', { id: 'titre-modale', text: titre }), el('p', { text: message }), el('div', { class: 'boutons-ligne' }, annuler, valider)));
+    const clavier = (e) => {
+      if (e.key === 'Escape') fermer(false);
+      if (e.key === 'Tab') { const f = [annuler, valider]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); valider.focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); annuler.focus(); } }
+    };
+    document.addEventListener('keydown', clavier);
+    document.body.append(voile);
+    annuler.focus();
+  });
+}
+
+/* Applique de nouvelles données validées (sans clignotement) */
+function appliquerDonnees(nouvelles, origine) {
+  const ancien = etat.donnees;
+  const memeBU = ancien && ancien.bus.join('|') === nouvelles.bus.join('|');
+  etat.donnees = nouvelles;
+  etat.alerte = null;
+  const banniere = contenu.querySelector('.bandeau');
+  if (banniere) banniere.remove();
+  majEntreprise(nouvelles.entreprise);
+  if (!ancien || !memeBU) {
+    construireNavigation();
+    afficherVue(location.hash.slice(1) || etat.vue || 'global', false);
+    if (!ancien) toast('succes', `Fichier chargé : ${formaterEntier(nouvelles.factures.length)} factures, ${nouvelles.bus.length} Business Units.`);
+    return;
+  }
+  // Mise à jour en place : écran, filtres, sélection et défilement conservés
+  const y = window.scrollY;
+  const changes = etat.vueCourante ? etat.vueCourante.actualiser(true) : [];
+  window.scrollTo(0, y);
+  for (const c of changes) { c.classList.remove('illumine'); void c.offsetWidth; c.classList.add('illumine'); setTimeout(() => c.classList.remove('illumine'), 2000); }
+  const diff = comparerDonnees(ancien, nouvelles);
+  const parts = [];
+  if (diff.modifiees) parts.push(`${diff.modifiees} ligne${diff.modifiees > 1 ? 's' : ''} modifiée${diff.modifiees > 1 ? 's' : ''}`);
+  if (diff.ajoutees) parts.push(`${diff.ajoutees} ajoutée${diff.ajoutees > 1 ? 's' : ''}`);
+  if (diff.supprimees) parts.push(`${diff.supprimees} supprimée${diff.supprimees > 1 ? 's' : ''}`);
+  toast('succes', `Données mises à jour à ${heureFr(new Date())} : ${parts.length ? parts.join(', ') : 'paramètres modifiés'}.`);
+  void origine;
+}
+function majEntreprise(nom) {
+  document.querySelectorAll('[data-entreprise]').forEach((n) => { n.textContent = nom; });
+}
+
+/* =====================================================================
+   7. SYNCHRONISATION EXCEL ↔ APPLICATION (3 modes)
+   ===================================================================== */
+const Stockage = {
+  lire(cle) { try { return window.localStorage.getItem(cle); } catch (e) { return null; } },
+  ecrire(cle, v) { try { window.localStorage.setItem(cle, v); } catch (e) { /* stockage indisponible */ } },
+  effacer() { try { window.localStorage.removeItem('pilotage-sync'); } catch (e) { /* stockage indisponible */ } }
+};
+/* IndexedDB : seule la poignée du fichier est gardée, jamais son contenu */
+const Poignee = {
+  ouvrir() {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) { resolve(null); return; }
+      let req;
+      try { req = indexedDB.open('pilotage-cash', 1); } catch (e) { resolve(null); return; }
+      req.onupgradeneeded = () => { req.result.createObjectStore('poignees'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    });
+  },
+  async operation(mode, fn) {
+    const db = await this.ouvrir();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction('poignees', mode);
+        const req = fn(tx.objectStore('poignees'));
+        tx.oncomplete = () => { db.close(); resolve(req ? req.result : null); };
+        tx.onerror = () => { db.close(); resolve(null); };
+        tx.onabort = () => { db.close(); resolve(null); };
+      } catch (e) { db.close(); resolve(null); }
+    });
+  },
+  lire() { return this.operation('readonly', (s) => s.get('fichier')); },
+  ecrire(h) { return this.operation('readwrite', (s) => s.put(h, 'fichier')); },
+  effacer() { return this.operation('readwrite', (s) => s.delete('fichier')); }
+};
+
+const Sync = {
+  mode: null,          // 'direct' (A), 'enligne' (B), 'import' (C)
+  active: true,
+  poignee: null,
+  nomFichier: '',
+  derniereLecture: null,
+  signatureFichier: null,
+  empreinteDonnees: null,
+  minuterie: null,
+  occupe: false,
+  enAttente: false,
+  etatPastille: 'aucun',
+  raison: '',
+
+  estLocal() { return ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname); },
+  estMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); },
+  directPossible() { return typeof window.showOpenFilePicker === 'function' && !this.estMobile(); },
+  enLignePossible() { return location.protocol === 'http:' || location.protocol === 'https:'; },
+
+  async demarrer() {
+    this.active = Stockage.lire('pilotage-sync') !== 'non';
+    UI.majInterrupteur();
+    afficherChargement();
+    // 1) Reconnecter le fichier déjà connecté
+    if (this.directPossible()) {
+      const h = await Poignee.lire();
+      if (h && typeof h.queryPermission === 'function') {
+        this.poignee = h;
+        this.nomFichier = h.name;
+        let perm = 'prompt';
+        try { perm = await h.queryPermission({ mode: 'read' }); } catch (e) { perm = 'prompt'; }
+        if (perm === 'granted') {
+          this.mode = 'direct';
+          const ok = await this.verifier(true);
+          if (ok) { this.planifier(); return; }
+        } else {
+          this.mode = 'direct';
+          this.definirEtat('reconnexion', 'L’autorisation de lecture doit être renouvelée : cliquez sur « Reconnecter ».');
+        }
+      }
+    }
+    // 2) Charger donnees.xlsx placé à côté d'index.html
+    if (this.enLignePossible()) {
+      const ok = await this.lireEnLigne(true);
+      if (ok) {
+        if (this.mode !== 'direct') this.mode = 'enligne';
+        this.planifier();
+        UI.majPanneau();
+        return;
+      }
+    }
+    // 3) Sinon : écran « Connecter mon fichier Excel »
+    if (this.mode !== 'direct') this.mode = this.directPossible() ? null : 'import';
+    if (!etat.donnees) afficherVide();
+    UI.majPanneau();
+  },
+
+  /* Mode A · Direct : sélection du fichier en lecture seule */
+  async connecter() {
+    if (!this.directPossible()) { this.importer(); return; }
+    let h;
+    try {
+      [h] = await window.showOpenFilePicker({
+        multiple: false, excludeAcceptAllOption: false,
+        types: [{ description: 'Fichier Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel.sheet.macroEnabled.12': ['.xlsm'], 'application/vnd.ms-excel': ['.xls'], 'text/csv': ['.csv'] } }]
+      });
+    } catch (e) { return; }
+    await this.adopterPoignee(h);
+  },
+  async adopterPoignee(h) {
+    this.poignee = h;
+    this.nomFichier = h.name;
+    this.mode = 'direct';
+    this.signatureFichier = null;
+    this.empreinteDonnees = etat.donnees ? this.empreinteDonnees : null;
+    await Poignee.ecrire(h);
+    const ok = await this.verifier(true);
+    if (ok) this.planifier();
+  },
+  async reconnecter() {
+    if (!this.poignee) { this.connecter(); return; }
+    try {
+      const perm = await this.poignee.requestPermission({ mode: 'read' });
+      if (perm !== 'granted') { this.definirEtat('reconnexion', 'Autorisation refusée : cliquez sur « Reconnecter » pour réessayer.'); return; }
+    } catch (e) { this.definirEtat('reconnexion', 'Le fichier n’est plus accessible : connectez-le à nouveau.'); this.poignee = null; return; }
+    this.mode = 'direct';
+    this.signatureFichier = null;
+    const ok = await this.verifier(true);
+    if (ok) this.planifier();
+  },
+
+  /* Mode C · Import manuel (une seule fois) */
+  importer() {
+    const champ = document.getElementById('champ-fichier');
+    champ.value = '';
+    champ.click();
+  },
+  async importerFichier(fichier) {
+    if (!fichier) return;
+    this.definirEtat('lecture');
+    try {
+      verifierFichier(fichier.name, fichier.size);
+      const octets = new Uint8Array(await fichier.arrayBuffer());
+      const donnees = analyserClasseur(octets, fichier.name);
+      if (this.minuterie) { clearTimeout(this.minuterie); this.minuterie = null; }
+      this.mode = 'import';
+      this.poignee = null;
+      this.nomFichier = fichier.name;
+      await this.accepter(donnees, true);
+    } catch (e) {
+      this.refuser(e, false);
+    }
+  },
+
+  /* Mode B · En ligne : relecture de donnees.xlsx */
+  async lireEnLigne(premier) {
+    try {
+      const rep = await fetch('donnees.xlsx', { cache: 'no-cache', credentials: 'same-origin', redirect: 'error' });
+      if (!rep.ok) return false;
+      const taille = Number(rep.headers.get('content-length') || 0);
+      if (taille > LIMITES.tailleMax) throw new ErreurUtilisateur('Le fichier donnees.xlsx dépasse 10 Mo : il a été refusé.');
+      const octets = new Uint8Array(await rep.arrayBuffer());
+      const sig = octets.length + ':' + await empreinteOctets(octets);
+      if (sig === this.signatureFichier) { this.derniereLecture = new Date(); this.definirEtat('ok'); return true; }
+      if (!premier) this.definirEtat('lecture');
+      const donnees = analyserClasseur(octets, 'donnees.xlsx');
+      this.signatureFichier = sig;
+      this.nomFichier = 'donnees.xlsx';
+      await this.accepter(donnees, premier);
+      return true;
+    } catch (e) {
+      if (premier && !(e instanceof ErreurUtilisateur)) return false;
+      this.refuser(e, true);
+      return !!etat.donnees;
+    }
+  },
+
+  /* Mode A : vérification de la date et de la taille, lecture quand le fichier est stable */
+  async verifier(force) {
+    if (!this.poignee) return false;
+    let f1;
+    try { f1 = await this.poignee.getFile(); }
+    catch (e) { this.gererPerte(e); return false; }
+    const sig = f1.lastModified + ':' + f1.size;
+    if (!force && sig === this.signatureFichier) { this.derniereLecture = new Date(); if (this.etatPastille !== 'illisible') this.definirEtat('ok'); return true; }
+    this.definirEtat('lecture');
+    if (!force) await attendre(SYNC.attenteStabilite);
+    for (let essai = 1; essai <= SYNC.essaisLecture; essai++) {
+      try {
+        const f2 = await this.poignee.getFile();
+        const sig2 = f2.lastModified + ':' + f2.size;
+        if (!force && sig2 !== sig && essai < SYNC.essaisLecture) { await attendre(SYNC.attenteStabilite); continue; }
+        verifierFichier(f2.name, f2.size);
+        const octets = new Uint8Array(await f2.arrayBuffer());
+        const f3 = await this.poignee.getFile();
+        if (f3.lastModified + ':' + f3.size !== sig2 && essai < SYNC.essaisLecture) { await attendre(SYNC.delaiEssai); continue; }
+        const donnees = analyserClasseur(octets, f2.name);
+        this.signatureFichier = sig2;
+        this.nomFichier = f2.name;
+        await this.accepter(donnees, force);
+        return true;
+      } catch (e) {
+        if (e instanceof ErreurUtilisateur) {
+          // Fichier en cours d'enregistrement : on réessaie avant de conclure
+          if (essai < SYNC.essaisLecture) { await attendre(SYNC.delaiEssai); continue; }
+          this.signatureFichier = sig;
+          this.refuser(e, true);
+          return !!etat.donnees;
+        }
+        if (e && (e.name === 'NotFoundError' || e.name === 'NotAllowedError' || e.name === 'SecurityError')) { this.gererPerte(e); return false; }
+        if (essai < SYNC.essaisLecture) { await attendre(SYNC.delaiEssai); continue; }
+        this.refuser(new ErreurUtilisateur('Le fichier est en cours d’utilisation ou incomplet.'), true);
+        return !!etat.donnees;
+      }
+    }
+    return false;
+  },
+  gererPerte(e) {
+    const nom = e && e.name;
+    const msg = nom === 'NotFoundError' ? 'Le fichier a été déplacé, renommé ou supprimé.' : 'L’autorisation de lecture a été retirée ou a expiré.';
+    this.definirEtat('reconnexion', msg + ' Les dernières données sont conservées.');
+    if (!etat.donnees) afficherVide();
+  },
+
+  async accepter(donnees, premier) {
+    const emp = await empreinte(signatureDonnees(donnees));
+    this.derniereLecture = new Date();
+    if (emp === this.empreinteDonnees && etat.donnees) { this.definirEtat('ok'); return; }
+    this.empreinteDonnees = emp;
+    appliquerDonnees(donnees, premier ? 'premier' : 'maj');
+    this.definirEtat('ok');
+  },
+  refuser(e, conserver) {
+    const message = e instanceof ErreurUtilisateur ? e.message : 'Le fichier est illisible.';
+    if (etat.donnees) {
+      etat.alerte = { type: 'erreur', message: message + ' Les dernières données valides restent affichées.' };
+      const ancien = contenu.querySelector('.bandeau');
+      if (ancien) ancien.remove();
+      contenu.prepend(bandeauAlerte(etat.alerte));
+      this.definirEtat('illisible', message);
+    } else {
+      afficherErreur(message);
+      this.definirEtat('illisible', message);
+    }
+    if (!conserver) toast('erreur', message);
+  },
+  async reessayer() {
+    afficherChargement();
+    if (this.mode === 'direct' && this.poignee) { this.signatureFichier = null; const ok = await this.verifier(true); if (!ok && !etat.donnees) afficherVide(); return; }
+    if (this.enLignePossible()) { this.signatureFichier = null; const ok = await this.lireEnLigne(true); if (ok) return; }
+    if (etat.donnees) afficherVue(etat.vue, false); else afficherVide();
+  },
+
+  /* Boucle de surveillance (aucune lecture quand la synchronisation est désactivée) */
+  intervalle() {
+    if (this.mode === 'direct') return SYNC.intervalleDirect;
+    if (this.mode === 'enligne') return this.estLocal() ? SYNC.intervalleLocal : SYNC.intervalleEnLigne;
+    return 0;
+  },
+  planifier() {
+    if (this.minuterie) { clearTimeout(this.minuterie); this.minuterie = null; }
+    if (!this.active) { this.definirEtat('pause'); return; }
+    const d = this.intervalle();
+    if (!d) return;
+    this.minuterie = setTimeout(() => this.tic(), d);
+  },
+  async tic(immediat) {
+    if (!this.active) return;
+    if (this.occupe) { this.enAttente = true; return; }
+    if (this.etatPastille === 'reconnexion' && this.mode === 'direct') { this.planifier(); return; }
+    this.occupe = true;
+    try {
+      if (this.mode === 'direct') await this.verifier(false);
+      else if (this.mode === 'enligne') await this.lireEnLigne(false);
+    } finally {
+      this.occupe = false;
+      if (this.enAttente) { this.enAttente = false; setTimeout(() => this.tic(true), 50); }
+      else this.planifier();
+    }
+    void immediat;
+  },
+  basculer() {
+    this.active = !this.active;
+    Stockage.ecrire('pilotage-sync', this.active ? 'oui' : 'non');
+    UI.majInterrupteur();
+    if (this.active) { this.definirEtat(this.mode === 'import' || !this.mode ? 'aucun' : 'ok'); this.tic(true); }
+    else { if (this.minuterie) clearTimeout(this.minuterie); this.minuterie = null; this.definirEtat('pause'); }
+  },
+  async effacer() {
+    const ok = await confirmer('Effacer mes données ?', 'Le fichier connecté sera déconnecté et vos préférences seront effacées de ce navigateur. Votre fichier Excel n’est pas modifié.', 'Effacer');
+    if (!ok) return;
+    await Poignee.effacer();
+    Stockage.effacer();
+    if (this.minuterie) clearTimeout(this.minuterie);
+    this.minuterie = null;
+    this.poignee = null;
+    this.active = true;
+    UI.majInterrupteur();
+    if (this.mode === 'direct') this.mode = this.enLignePossible() ? 'enligne' : null;
+    toast('succes', 'Données locales effacées : fichier déconnecté, préférences réinitialisées.');
+    if (this.mode === 'enligne') this.planifier();
+    UI.majPanneau();
+  },
+  definirEtat(e, raison) {
+    if (!this.active && e === 'ok') e = 'pause';
+    this.etatPastille = e;
+    this.raison = raison || '';
+    UI.majPanneau();
+  }
+};
+function attendre(ms) { return new Promise((r) => setTimeout(r, ms)); }
+async function empreinteOctets(octets) {
+  if (window.crypto && crypto.subtle) {
+    const h = await crypto.subtle.digest('SHA-256', octets);
+    return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < octets.length; i++) { h ^= octets[i]; h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(16);
+}
+
+/* Interface du panneau de synchronisation */
+const UI = {
+  panneau: null,
+  construire() {
+    const inter = el('button', { type: 'button', class: 'interrupteur', role: 'switch', 'aria-checked': 'true', 'aria-labelledby': 'libelle-sync', id: 'interrupteur-sync',
+      on: { click: () => Sync.basculer(), keydown: (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); Sync.basculer(); } } } });
+    this.pastille = el('div', { class: 'pastille-etat', 'data-etat': 'aucun', role: 'status', 'aria-live': 'polite' }, el('span', { class: 'point', 'aria-hidden': 'true' }), el('span', { class: 'pastille-texte', text: 'Aucun fichier' }));
+    this.raison = el('p', { class: 'sync-raison', hidden: true });
+    this.infoFichier = el('dd'); this.infoHeure = el('dd'); this.infoMode = el('dd');
+    this.aide = el('p', { class: 'sync-aide', hidden: true });
+    this.btnConnecter = el('button', { type: 'button', class: 'btn btn-principal', on: { click: () => Sync.connecter() } }, icone('sync'), 'Connecter mon fichier Excel');
+    this.btnImporter = el('button', { type: 'button', class: 'btn btn-secondaire', on: { click: () => Sync.importer() } }, icone('importer'), 'Importer un fichier');
+    this.btnReconnecter = el('button', { type: 'button', class: 'btn btn-alerte', hidden: true, on: { click: () => Sync.reconnecter() } }, icone('sync'), 'Reconnecter');
+    const btnEffacer = el('button', { type: 'button', class: 'btn-lien', on: { click: () => Sync.effacer() } }, 'Effacer mes données');
+    this.panneau = el('div', { class: 'panneau-sync', id: 'panneau-sync', role: 'region', 'aria-label': 'Synchronisation avec Excel' },
+      el('div', { class: 'sync-ligne' }, el('span', { id: 'libelle-sync', text: 'Synchronisation' }), inter),
+      this.pastille, this.raison,
+      el('dl', { class: 'sync-infos' }, el('dt', { text: 'Fichier' }), this.infoFichier, el('dt', { text: 'Mise à jour' }), this.infoHeure, el('dt', { text: 'Mode' }), this.infoMode),
+      this.aide,
+      el('div', { class: 'sync-boutons' }, this.btnReconnecter, this.btnConnecter, this.btnImporter, btnEffacer));
+    this.interrupteur = inter;
+    this.pointIcone = el('span', { class: 'point', 'aria-hidden': 'true' });
+    this.resume = el('span', { class: 'resume-sync', text: 'Aucun fichier' });
+    this.boutonIcone = el('button', { type: 'button', class: 'bouton-sync-icone', 'aria-expanded': 'false', 'aria-controls': 'panneau-sync', title: 'Synchronisation', on: { click: () => this.basculerOuvert() } }, icone('sync'), this.pointIcone, this.resume);
+    this.zone = el('div', { class: 'zone-sync' }, this.boutonIcone, this.panneau);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.zone.classList.contains('ouvert')) this.basculerOuvert(false); });
+    document.addEventListener('click', (e) => { if (this.zone.classList.contains('ouvert') && !this.zone.contains(e.target)) this.basculerOuvert(false); });
+    this.placer();
+    window.matchMedia('(max-width: 767px)').addEventListener('change', () => this.placer());
+    setInterval(() => this.majHeure(), 1000);
+  },
+  basculerOuvert(force) {
+    const ouvert = typeof force === 'boolean' ? force : !this.zone.classList.contains('ouvert');
+    this.zone.classList.toggle('ouvert', ouvert);
+    this.boutonIcone.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+  },
+  /* Le panneau se place sous le menu (ordinateur) ou dans la bande du haut (téléphone) */
+  placer() {
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    const cible = mobile ? document.getElementById('emplacement-sync-mobile') : document.getElementById('emplacement-sync');
+    if (this.zone.parentNode !== cible) cible.append(this.zone);
+  },
+  majInterrupteur() { if (this.interrupteur) this.interrupteur.setAttribute('aria-checked', Sync.active ? 'true' : 'false'); },
+  texteEtat() {
+    const e = Sync.etatPastille;
+    if (e === 'ok') return 'Synchronisé · mis à jour ' + this.ilYa();
+    if (e === 'pause') return 'En pause';
+    if (e === 'lecture') return 'Lecture en cours…';
+    if (e === 'reconnexion') return 'Reconnexion nécessaire';
+    if (e === 'illisible') return 'Fichier illisible : dernières données conservées';
+    return etat.donnees ? 'Import manuel' : 'Aucun fichier connecté';
+  },
+  ilYa() {
+    if (!Sync.derniereLecture) return '';
+    const s = Math.max(0, Math.round((Date.now() - Sync.derniereLecture.getTime()) / 1000));
+    if (s < 60) return `il y a ${s} s`;
+    const m = Math.floor(s / 60);
+    return m < 60 ? `il y a ${m} min` : `à ${heureFr(Sync.derniereLecture)}`;
+  },
+  majHeure() {
+    if (Sync.etatPastille === 'ok' && this.pastille) {
+      const t = this.texteEtat();
+      this.pastille.lastChild.textContent = t;
+      this.resume.textContent = t;
+    }
+  },
+  majPanneau() {
+    if (!this.pastille) return;
+    const e = Sync.etatPastille;
+    this.pastille.dataset.etat = e;
+    this.pointIcone.className = 'point';
+    this.boutonIcone.dataset.etat = e;
+    const t = this.texteEtat();
+    this.pastille.lastChild.textContent = t;
+    this.resume.textContent = t;
+    this.boutonIcone.title = 'Synchronisation : ' + t;
+    this.boutonIcone.setAttribute('aria-label', 'Synchronisation : ' + t);
+    const couleurs = { ok: COULEURS.vert, pause: '#9aa0b4', lecture: '#4DA3FF', reconnexion: COULEURS.orange, illisible: COULEURS.rouge, aucun: '#9aa0b4' };
+    this.pointIcone.style.background = couleurs[e] || '#9aa0b4';
+    this.pointIcone.style.boxShadow = '0 0 8px ' + (couleurs[e] || '#9aa0b4');
+    this.raison.hidden = !Sync.raison;
+    this.raison.textContent = Sync.raison;
+    this.infoFichier.textContent = Sync.nomFichier || '—';
+    this.infoHeure.textContent = Sync.derniereLecture ? Sync.derniereLecture.toLocaleTimeString('fr-FR') : '—';
+    const modes = { direct: 'Direct (suivi du fichier)', enligne: 'En ligne (donnees.xlsx)', import: 'Import manuel' };
+    this.infoMode.textContent = modes[Sync.mode] || '—';
+    const direct = Sync.directPossible();
+    this.btnConnecter.hidden = !direct;
+    this.btnImporter.className = direct ? 'btn btn-secondaire' : 'btn btn-principal';
+    this.btnReconnecter.hidden = e !== 'reconnexion';
+    let aide = '';
+    if (!direct) aide = 'Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.';
+    else if (Sync.mode === 'enligne') aide = Sync.estLocal() ? 'Relecture de donnees.xlsx toutes les 3 secondes.' : 'Relecture de donnees.xlsx toutes les 60 secondes. GitHub peut mettre jusqu’à 10 minutes pour publier une nouvelle version du fichier.';
+    this.aide.hidden = !aide;
+    this.aide.textContent = aide;
+    this.panneau.title = Sync.mode === 'enligne' && !Sync.estLocal() ? 'GitHub peut mettre jusqu’à 10 minutes pour publier une nouvelle version du fichier.' : '';
+  }
+};
+
+/* Dépôt d'un fichier sur la page (connecté en direct si le navigateur le permet) */
+function installerDepot() {
+  let voile = null, compteur = 0;
+  const montrer = () => {
+    if (voile) return;
+    voile = el('div', { class: 'voile-depot', 'aria-hidden': 'true' }, el('div', { class: 'zone-depot' }, icone('importer'), 'Déposez votre fichier Excel'));
+    document.body.append(voile);
+  };
+  const cacher = () => { if (voile) { voile.remove(); voile = null; } compteur = 0; };
+  const estFichier = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  document.addEventListener('dragenter', (e) => { if (!estFichier(e)) return; e.preventDefault(); compteur++; montrer(); });
+  document.addEventListener('dragover', (e) => { if (!estFichier(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  document.addEventListener('dragleave', (e) => { if (!estFichier(e)) return; compteur--; if (compteur <= 0) cacher(); });
+  document.addEventListener('drop', async (e) => {
+    if (!estFichier(e)) return;
+    e.preventDefault();
+    cacher();
+    const item = e.dataTransfer.items && e.dataTransfer.items[0];
+    if (item && item.kind === 'file' && typeof item.getAsFileSystemHandle === 'function' && Sync.directPossible()) {
+      const promesse = item.getAsFileSystemHandle();
+      const fichierSecours = item.getAsFile();
+      try {
+        const h = await promesse;
+        if (h && h.kind === 'file') {
+          verifierFichier(h.name, (await h.getFile()).size);
+          await Sync.adopterPoignee(h);
+          return;
+        }
+      } catch (err) {
+        if (err instanceof ErreurUtilisateur) { Sync.refuser(err, false); return; }
+      }
+      if (fichierSecours) { Sync.importerFichier(fichierSecours); return; }
+    }
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) Sync.importerFichier(f);
+  });
+}
+
+/* =====================================================================
+   8. DÉMARRAGE
+   ===================================================================== */
+function demarrer() {
+  majEntreprise(ENTREPRISE_DEFAUT);
+  UI.construire();
+  construireNavigation();
+  const champ = document.getElementById('champ-fichier');
+  champ.addEventListener('change', () => { const f = champ.files && champ.files[0]; if (f) Sync.importerFichier(f); });
+  installerDepot();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.active && etat.donnees) Sync.tic(true); });
+  window.addEventListener('focus', () => { if (Sync.active && Sync.mode === 'direct' && etat.donnees) Sync.tic(true); });
+  reduireAnimations.addEventListener('change', () => { if (etat.donnees) afficherVue(etat.vue, false); });
+  etat.vue = location.hash.slice(1) || 'global';
+  Sync.demarrer();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+else demarrer();
+})();
+</script>
+</body>
+</html>
